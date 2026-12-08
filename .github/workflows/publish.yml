@@ -51,10 +51,13 @@ jobs:
           cache: pnpm
       - name: Install npm CLI for Trusted Publishing
         run: |
+          npm_cli_dir="$(mktemp -d)"
+          cd "$npm_cli_dir"
           curl -fsSL -o npm.tgz https://registry.npmjs.org/npm/-/npm-11.5.1.tgz
           echo "f4c82fbff74154f73bd5ce5a2b749700d55eaddebda97b16076bf7033040de34  npm.tgz" | sha256sum -c -
-          npm install --global ./npm.tgz
-          rm npm.tgz
+          tar -xzf npm.tgz
+          test -f "$npm_cli_dir/package/bin/npm-cli.js"
+          echo "NPM_CLI=$npm_cli_dir/package/bin/npm-cli.js" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build library
@@ -65,7 +68,7 @@ jobs:
           test "${GITHUB_REF_NAME#react-v}" = "$package_version"
         working-directory: packages/react
       - name: Publish with npm Trusted Publishing
-        run: npm publish
+        run: node "$NPM_CLI" publish
         working-directory: packages/react
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
