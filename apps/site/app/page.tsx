@@ -296,7 +296,7 @@ export default function HomePage() {
             <li key={topic.slug}>
               <Link
                 href={`/research/${topic.slug}/`}
-                className="block h-full rounded-lg border border-line bg-surface-raised p-5 transition-colors hover:border-line-strong"
+                className="block h-full rounded-lg border border-line bg-surface-raised p-5 transition-[border-color] hover:border-line-strong"
               >
                 <h3 className="font-semibold tracking-tight">{topic.name}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">

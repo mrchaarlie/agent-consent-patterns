@@ -6,6 +6,12 @@ export const metadata: Metadata = {
   title: "About",
   description:
     "Why Agent Consent Patterns exists, who writes it, and how to contribute.",
+  alternates: {
+    canonical: "./",
+    types: {
+      "text/markdown": [{ url: "/about.md", title: "About (Markdown)" }],
+    },
+  },
 };
 
 export default function AboutPage() {

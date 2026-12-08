@@ -130,9 +130,9 @@ export default function RootLayout({
               </Link>
             </p>
             <div className="flex w-full items-center justify-between gap-3 md:contents">
-              <div className="shrink-0 md:ml-auto">
+              <div className="min-w-0 md:ml-auto md:shrink-0">
                 <nav aria-label="More">
-                  <ul className="flex flex-nowrap gap-x-3 md:gap-x-6">
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1 md:flex-nowrap md:gap-x-6">
                   <li>
                     <Link
                       href="/about/"
