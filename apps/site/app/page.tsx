@@ -138,9 +138,9 @@ export default function HomePage() {
                 >
                   @agentconsent/react
                 </Link>
-                : headless primitives plus a themeable default. WCAG 2.2 AA,
-                axe-clean, MIT, and published with npm provenance so you can
-                verify what you installed.
+                : headless primitives plus a themeable default, designed to
+                support WCAG 2.2 AA with axe checks on tested compositions.
+                MIT licensed and published with npm provenance.
               </Lvl>
               <Lvl level="academic" as="span">
                 A reference implementation of every pattern in{" "}
@@ -150,10 +150,10 @@ export default function HomePage() {
                 >
                   @agentconsent/react
                 </Link>
-                : headless primitives with a themeable default skin, WCAG 2.2
-                AA, MIT, built and published entirely from GitHub Actions with
-                npm provenance attestation. The premise: a pattern without a
-                runnable artifact is an opinion.
+                : headless primitives with a themeable default skin, designed
+                to support WCAG 2.2 AA. Automated axe checks cover tested
+                compositions; consumers must evaluate their complete application.
+                MIT licensed, with npm provenance attestation.
               </Lvl>
             </p>
             <Link

@@ -15,6 +15,7 @@ const AXE_OPTIONS: axe.RunOptions = {
 function Demo(props: Partial<ConsentMemoryRootProps>) {
   return (
     <ConsentMemory.Root
+      options={[{ value: "once", durability: "once" }, { value: "session", durability: "session" }, { value: "scoped", durability: "scoped" }, { value: "always", durability: "always" }]}
       defaultValue="once"
       onAllow={() => {}}
       onDeny={() => {}}

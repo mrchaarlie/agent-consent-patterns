@@ -19,7 +19,7 @@ to (a) pick the right pattern for a consent surface, (b) get its non-negotiable 
 2. **Friction proportional to consequence.** Reversible → one click. Undoable → one click plus a
    visible recovery path. Irreversible → enumerated consequences and a deliberate gesture
    (type-to-confirm). Uniform friction trains click-through exactly where it must not.
-3. **Declining is always safe.** "No" must never feel destructive or final. Initial focus lands on
+3. **Declining is always safe.** "No" must never feel destructive or final. In modal flows, initial focus lands on
    the least-destructive action; Escape routes to the same "no" callback, never an ambiguous
    dismissal that leaves an action half-pending.
 4. **Authority is granted over time, not in a moment.** "Always allow" is a standing delegation
@@ -100,7 +100,7 @@ to (a) pick the right pattern for a consent surface, (b) get its non-negotiable 
 When reviewing (or generating) a consent surface, check:
 
 - [ ] Access levels (read/write/delete) carried as **text**, never color alone.
-- [ ] The safe/least-authority option is the **default and initial focus**; Escape = "no".
+- [ ] The safe option is the default; modal initial focus is safe and Escape = "no". Inline prompts do not steal focus.
 - [ ] Scope narrowed to a **resource**, not an account; write/delete opt-in, not pre-checked.
 - [ ] Consequential parameters shown **verbatim**, no paraphrase, no "…and 2 more".
 - [ ] Friction graded to consequence; type-to-confirm only at the irreversible tier.
@@ -127,3 +127,12 @@ When reviewing (or generating) a consent surface, check:
   `apps/site/content/patterns/`, e.g. `scoped-grant.mdx`.
 - React implementation: `@agentconsent/react`, headless Radix-based primitives + a themeable
   default theme (`theme.css`, tokens as `--acp-*` CSS variables).
+
+## Execution boundary
+
+Treat these components as UI, not authorization middleware. Bind approval to an immutable
+proposal and check principal rights, grant scope, expiry, revocation, quota reservations,
+and idempotency in the trusted execution layer. Unknown consent options, prohibited levels,
+and invalid numeric limits must fail closed. In version 0.2, declare choices in
+`ConsentMemory.Root.options` and constraints in `AuthorityBoundary.Root.capabilities`.
+Change `IrreversibilityGate.Root.actionId` whenever the proposed payload changes.

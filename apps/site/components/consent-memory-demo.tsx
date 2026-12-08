@@ -52,6 +52,7 @@ export function ConsentMemoryDemo() {
           </div>
         ) : (
           <ConsentMemory.Root
+      options={[{ value: "once", durability: "once" }, { value: "session", durability: "session" }, { value: "scoped", durability: "scoped" }, { value: "always", durability: "always" }]}
             value={selected}
             onValueChange={setSelected}
             onAllow={(value) => setDecision(value)}

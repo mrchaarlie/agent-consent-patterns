@@ -7,6 +7,29 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Prepare React library 0.2.0. Breaking: ConsentMemory requires Root `options`;
+  AuthorityBoundary requires Root `capabilities`, including restrictions previously
+  supplied to Capability. See the library guide for migration examples.
+- Run browser checks against the production static export and validate packed
+  consumers, generated Markdown, and installer failure handling in CI and release checks.
+- Correct research populations, regulation guidance, accessibility claims, and
+  reading-level coverage. Document host enforcement, async execution, run control,
+  and agent identity boundaries.
+
+### Fixed
+
+- Reject unavailable consent options; remove render-order dependence from labels.
+- Normalize invalid or prohibited authority and include omitted capabilities in summaries.
+- Mark non-finite or negative limit data invalid; reset typed confirmation on `actionId` changes.
+- Preserve client directives and conditional declaration exports in the packed library;
+  include the MIT license.
+- Make download installers atomic and failure-safe, repair rule frontmatter,
+  improve navigation keyboard focus, and restore the mobile home link's name.
+- Strip link markup correctly from generated documentation; align development
+  commands and the supported Node toolchain.
+
 ## [0.1.2] - 2026-08-07
 
 ### Added

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "postbuild": "node scripts/generate-agent-view.mjs",
-    "start": "next start",
+    "start": "node scripts/serve-static.mjs",
     "test": "playwright test",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"

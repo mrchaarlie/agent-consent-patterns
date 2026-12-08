@@ -2,7 +2,10 @@
   {
     "id": "claude",
     "label": "Claude",
-    "modes": ["app", "cli"],
+    "modes": [
+      "app",
+      "cli"
+    ],
     "guides": {
       "app": {
         "title": "Add it in the Claude app",
@@ -11,7 +14,9 @@
         "options": [
           {
             "label": "Ask in natural language",
-            "steps": ["In any Claude chat, send this message."],
+            "steps": [
+              "In any Claude chat, send this message."
+            ],
             "code": "Add the Agent Consent Patterns plugin from https://github.com/mrchaarlie/agent-consent-patterns"
           },
           {
@@ -32,11 +37,15 @@
         "code": null,
         "scopes": {
           "project": {
-            "steps": ["Run this in the project directory. It adds the marketplace when needed, otherwise refreshes it before installing the skill for this project."],
+            "steps": [
+              "Run this in the project directory. It adds the marketplace when needed, otherwise refreshes it before installing the skill for this project."
+            ],
             "code": "(claude plugin marketplace add mrchaarlie/agent-consent-patterns --scope project || claude plugin marketplace update agent-consent-patterns) && claude plugin install agent-consent-patterns@agent-consent-patterns --scope project"
           },
           "global": {
-            "steps": ["Run this in a terminal. It adds the marketplace when needed, otherwise refreshes it before installing the skill for your user account."],
+            "steps": [
+              "Run this in a terminal. It adds the marketplace when needed, otherwise refreshes it before installing the skill for your user account."
+            ],
             "code": "(claude plugin marketplace add mrchaarlie/agent-consent-patterns --scope user || claude plugin marketplace update agent-consent-patterns) && claude plugin install agent-consent-patterns@agent-consent-patterns --scope user"
           }
         }
@@ -46,7 +55,10 @@
   {
     "id": "chatgpt-codex",
     "label": "ChatGPT (Codex)",
-    "modes": ["app", "cli"],
+    "modes": [
+      "app",
+      "cli"
+    ],
     "guides": {
       "app": {
         "title": "Add it in the ChatGPT (Codex) app",
@@ -55,18 +67,24 @@
         "options": [
           {
             "label": "Ask in natural language",
-            "steps": ["In a ChatGPT (Codex) task, send this message."],
+            "steps": [
+              "In a ChatGPT (Codex) task, send this message."
+            ],
             "code": "Add the Agent Consent Patterns plugin from https://github.com/mrchaarlie/agent-consent-patterns"
           },
           {
             "label": "Or, add it from the Plugins page",
-            "steps": ["Open the Plugins page, search for \"Agent Consent Patterns\", then install the official plugin."]
+            "steps": [
+              "Open the Plugins page, search for \"Agent Consent Patterns\", then install the official plugin."
+            ]
           }
         ]
       },
       "cli": {
         "title": "Install with Codex CLI",
-        "steps": ["Run this in a terminal. It adds the marketplace when needed, otherwise refreshes it before installing the plugin."],
+        "steps": [
+          "Run this in a terminal. It adds the marketplace when needed, otherwise refreshes it before installing the plugin."
+        ],
         "code": "(codex plugin marketplace add mrchaarlie/agent-consent-patterns || codex plugin marketplace upgrade agent-consent-patterns) && codex plugin add agent-consent-patterns@agent-consent-patterns"
       }
     }
@@ -74,7 +92,9 @@
   {
     "id": "gemini",
     "label": "Gemini CLI",
-    "modes": ["cli"],
+    "modes": [
+      "cli"
+    ],
     "guides": {
       "app": null,
       "cli": {
@@ -83,12 +103,16 @@
         "code": null,
         "scopes": {
           "project": {
-            "steps": ["Download the portable skill into this workspace's Gemini skills directory, then run /skills reload or start a new session."],
-            "code": "mkdir -p .gemini/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o .gemini/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into this workspace's Gemini skills directory, then run /skills reload or start a new session."
+            ],
+            "code": "(\n  set -eu\n  dir=\".gemini/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           },
           "global": {
-            "steps": ["Download the portable skill into your personal Gemini skills directory, then run /skills reload or start a new session."],
-            "code": "mkdir -p ~/.gemini/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o ~/.gemini/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into your personal Gemini skills directory, then run /skills reload or start a new session."
+            ],
+            "code": "(\n  set -eu\n  dir=\"$HOME/.gemini/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           }
         }
       }
@@ -97,7 +121,9 @@
   {
     "id": "cursor",
     "label": "Cursor",
-    "modes": ["cli"],
+    "modes": [
+      "cli"
+    ],
     "guides": {
       "app": null,
       "cli": {
@@ -106,11 +132,15 @@
         "code": null,
         "scopes": {
           "project": {
-            "steps": ["Run this in the workspace. It creates an Agent Requested rule that Cursor can load when consent UX is relevant."],
-            "code": "mkdir -p .cursor/rules && { printf '%s\\n' '---' 'description: Design and review consent, permission, approval, and human-in-the-loop UX.' 'alwaysApply: false' '---' && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md | awk 'BEGIN { delimiters = 0 } { if (delimiters < 2 && /^---$/) { delimiters++; next } if (delimiters >= 2) print }'; } > .cursor/rules/agent-consent-patterns.mdc"
+            "steps": [
+              "Run this in the workspace. It creates an Agent Requested rule that Cursor can load when consent UX is relevant."
+            ],
+            "code": "(\n  set -eu\n  dir=\".cursor/rules\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  printf '%s\\n' '---' 'description: Design and review consent, permission, approval, and human-in-the-loop UX.' 'alwaysApply: false' '---' > \"$output_file\"\n  awk 'BEGIN { delimiters = 0 } /^---$/ && delimiters < 2 { delimiters++; next } delimiters >= 2 { print; body++ } END { if (delimiters != 2 || body == 0) exit 1 }' \"$source_file\" >> \"$output_file\"\n  mv \"$output_file\" \"$dir/agent-consent-patterns.mdc\"\n)"
           },
           "global": {
-            "steps": ["Open Cursor Settings, then Rules. Copy the portable skill source into User Rules to apply it to every Cursor project."],
+            "steps": [
+              "Open Cursor Settings, then Rules. Copy the portable skill source into User Rules to apply it to every Cursor project."
+            ],
             "code": null,
             "sourceUrl": "https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md"
           }
@@ -121,7 +151,9 @@
   {
     "id": "qwen",
     "label": "Qwen Code",
-    "modes": ["cli"],
+    "modes": [
+      "cli"
+    ],
     "guides": {
       "app": null,
       "cli": {
@@ -130,12 +162,16 @@
         "code": null,
         "scopes": {
           "project": {
-            "steps": ["Download the portable skill into this project's Qwen skills directory, then start a new session."],
-            "code": "mkdir -p .qwen/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o .qwen/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into this project's Qwen skills directory, then start a new session."
+            ],
+            "code": "(\n  set -eu\n  dir=\".qwen/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           },
           "global": {
-            "steps": ["Download the portable skill into your personal Qwen skills directory, then start a new session."],
-            "code": "mkdir -p ~/.qwen/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o ~/.qwen/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into your personal Qwen skills directory, then start a new session."
+            ],
+            "code": "(\n  set -eu\n  dir=\"$HOME/.qwen/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           }
         }
       }
@@ -144,7 +180,9 @@
   {
     "id": "deepseek",
     "label": "DeepSeek (Deep Code)",
-    "modes": ["cli"],
+    "modes": [
+      "cli"
+    ],
     "guides": {
       "app": null,
       "cli": {
@@ -153,12 +191,16 @@
         "code": null,
         "scopes": {
           "project": {
-            "steps": ["Download the portable skill into this third-party DeepSeek integration's project skills directory, then start a new session."],
-            "code": "mkdir -p .deepcode/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o .deepcode/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into this third-party DeepSeek integration's project skills directory, then start a new session."
+            ],
+            "code": "(\n  set -eu\n  dir=\".deepcode/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           },
           "global": {
-            "steps": ["Download the portable skill into your personal Deep Code skills directory, then start a new session."],
-            "code": "mkdir -p ~/.agents/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o ~/.agents/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into your personal Deep Code skills directory, then start a new session."
+            ],
+            "code": "(\n  set -eu\n  dir=\"$HOME/.agents/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           }
         }
       }
@@ -167,7 +209,9 @@
   {
     "id": "grok",
     "label": "Grok",
-    "modes": ["cli"],
+    "modes": [
+      "cli"
+    ],
     "guides": {
       "app": null,
       "cli": {
@@ -176,12 +220,16 @@
         "code": null,
         "scopes": {
           "project": {
-            "steps": ["Download the portable skill into this project's Grok skills directory, then start a new Grok session."],
-            "code": "mkdir -p .grok/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o .grok/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into this project's Grok skills directory, then start a new Grok session."
+            ],
+            "code": "(\n  set -eu\n  dir=\".grok/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           },
           "global": {
-            "steps": ["Download the portable skill into your personal Grok skills directory, then start a new Grok session."],
-            "code": "mkdir -p ~/.grok/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o ~/.grok/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into your personal Grok skills directory, then start a new Grok session."
+            ],
+            "code": "(\n  set -eu\n  dir=\"$HOME/.grok/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           }
         }
       }
@@ -190,7 +238,9 @@
   {
     "id": "copilot",
     "label": "GitHub Copilot",
-    "modes": ["cli"],
+    "modes": [
+      "cli"
+    ],
     "guides": {
       "app": null,
       "cli": {
@@ -199,12 +249,16 @@
         "code": null,
         "scopes": {
           "project": {
-            "steps": ["Download the portable skill into this repository's Copilot skills directory, then start a new Copilot session or run /skills reload."],
-            "code": "mkdir -p .github/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o .github/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into this repository's Copilot skills directory, then start a new Copilot session or run /skills reload."
+            ],
+            "code": "(\n  set -eu\n  dir=\".github/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           },
           "global": {
-            "steps": ["Download the portable skill into your personal Copilot skills directory, then start a new Copilot session or run /skills reload."],
-            "code": "mkdir -p ~/.copilot/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o ~/.copilot/skills/agent-consent-patterns/SKILL.md"
+            "steps": [
+              "Download the portable skill into your personal Copilot skills directory, then start a new Copilot session or run /skills reload."
+            ],
+            "code": "(\n  set -eu\n  dir=\"$HOME/.copilot/skills/agent-consent-patterns\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  cp \"$source_file\" \"$output_file\"\n  mv \"$output_file\" \"$dir/SKILL.md\"\n)"
           }
         }
       }
@@ -213,25 +267,33 @@
   {
     "id": "windsurf",
     "label": "Windsurf",
-    "modes": ["cli"],
+    "modes": [
+      "cli"
+    ],
     "guides": {
       "app": null,
       "cli": {
         "title": "Add the guidance as a Windsurf rule",
-        "steps": ["Run this in the workspace. Windsurf's 6,000-character global-rule limit is too small for this 8,539-character guide, so use the workspace rule instead."],
-        "code": "mkdir -p .windsurf/rules && { printf '%s\\n' '---' 'trigger: model_decision' 'description: Design and review consent, permission, approval, and human-in-the-loop UX.' '---' && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md | awk 'BEGIN { delimiters = 0 } { if (delimiters < 2 && /^---$/) { delimiters++; next } if (delimiters >= 2) print }'; } > .windsurf/rules/agent-consent-patterns.md"
+        "steps": [
+          "Run this in the workspace. Windsurf's 6,000-character global-rule limit is too small for this guide, so use the workspace rule instead."
+        ],
+        "code": "(\n  set -eu\n  dir=\".windsurf/rules\"\n  mkdir -p \"$dir\"\n  source_file=$(mktemp \"$dir/.agent-consent-source.XXXXXX\")\n  output_file=$(mktemp \"$dir/.agent-consent-output.XXXXXX\")\n  trap 'rm -f \"$source_file\" \"$output_file\"' EXIT HUP INT TERM\n  curl -fsSL \"https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/${ACP_REF:-main}/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md\" -o \"$source_file\"\n  test \"$(head -n 1 \"$source_file\")\" = '---'\n  grep -q '^name: agent-consent-patterns$' \"$source_file\"\n  test \"$(wc -c < \"$source_file\")\" -gt 100\n  printf '%s\\n' '---' 'trigger: model_decision' 'description: Design and review consent, permission, approval, and human-in-the-loop UX.' '---' > \"$output_file\"\n  awk 'BEGIN { delimiters = 0 } /^---$/ && delimiters < 2 { delimiters++; next } delimiters >= 2 { print; body++ } END { if (delimiters != 2 || body == 0) exit 1 }' \"$source_file\" >> \"$output_file\"\n  mv \"$output_file\" \"$dir/agent-consent-patterns.md\"\n)"
       }
     }
   },
   {
     "id": "other",
     "label": "Other compatible agent",
-    "modes": ["cli"],
+    "modes": [
+      "cli"
+    ],
     "guides": {
       "app": null,
       "cli": {
         "title": "Add the portable skill",
-        "steps": ["Download or copy this portable SKILL.md into your agent's documented skills location."],
+        "steps": [
+          "Download or copy this portable SKILL.md into your agent's documented skills location."
+        ],
         "code": null,
         "sourceUrl": "https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md"
       }

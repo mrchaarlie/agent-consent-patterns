@@ -1,6 +1,6 @@
 {
   "name": "@agentconsent/react",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Headless React components for AI agent consent UX patterns",
   "license": "MIT",
   "publishConfig": {
@@ -24,9 +24,14 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./tokens.css": "./src/tokens.css",
     "./theme.css": "./src/theme.css"
@@ -34,7 +39,8 @@
   "files": [
     "dist",
     "src/tokens.css",
-    "src/theme.css"
+    "src/theme.css",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
@@ -44,8 +50,8 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "react": ">=18",
-    "react-dom": ">=18"
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
   },
   "keywords": [
     "react",

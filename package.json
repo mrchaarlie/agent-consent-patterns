@@ -5,14 +5,15 @@
   "license": "MIT",
   "packageManager": "pnpm@11.9.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.14"
   },
   "scripts": {
     "build": "pnpm -r build",
-    "dev": "pnpm --filter @agentconsent/site dev",
+    "dev": "pnpm --filter @agentconsent/react build && pnpm --parallel --filter @agentconsent/react --filter @agentconsent/site dev",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "check:artifacts": "node scripts/check-package.mjs && node apps/site/scripts/test-installers.mjs && node apps/site/scripts/check-agent-view.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

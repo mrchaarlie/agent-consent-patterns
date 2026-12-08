@@ -18,8 +18,8 @@ const LEVEL_CHANGE_EVENT = "acp-levelchange";
 // control stays in sync with cross-tab changes without effect-driven setState.
 function subscribe(onChange: () => void) {
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== READING_LEVEL_STORAGE_KEY) return;
-    const next = e.newValue as ReadingLevel | null;
+    if (e.key !== null && e.key !== READING_LEVEL_STORAGE_KEY) return;
+    const next = (e.newValue ?? "human") as ReadingLevel;
     if (next && READING_LEVELS.some((l) => l.value === next)) {
       document.documentElement.dataset.level = next;
       onChange();
@@ -70,13 +70,22 @@ export function ReadingLevelSwitch() {
   const level = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open) menuRef.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+  }, [open]);
 
   useEffect(() => {
     const dismissOutside = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const dismissEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (open && event.key === "Escape" && rootRef.current?.contains(document.activeElement)) {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", dismissOutside);
     document.addEventListener("keydown", dismissEscape);
@@ -84,7 +93,7 @@ export function ReadingLevelSwitch() {
       document.removeEventListener("pointerdown", dismissOutside);
       document.removeEventListener("keydown", dismissEscape);
     };
-  }, []);
+  }, [open]);
 
   const currentLabel =
     READING_LEVELS.find((l) => l.value === level)?.label ?? "Default";
@@ -92,11 +101,18 @@ export function ReadingLevelSwitch() {
   return (
     <div ref={rootRef} data-acp="reading-level" className="relative shrink-0">
       <button
+        ref={triggerRef}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Reading level: ${currentLabel}`}
         onClick={() => setOpen((v) => !v)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
         className="flex h-8 cursor-pointer items-center gap-1 rounded-md border border-line bg-surface-raised px-2 text-ink-muted hover:border-line-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <BookGlyph className="h-[1.05rem] w-[1.05rem]" />
@@ -107,6 +123,14 @@ export function ReadingLevelSwitch() {
       </button>
       {open && (
         <div
+          ref={menuRef}
+          onKeyDown={(event) => {
+            const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? []);
+            const index = items.indexOf(document.activeElement as HTMLButtonElement);
+            const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : event.key === "ArrowDown" ? (index + 1) % items.length : event.key === "ArrowUp" ? (index - 1 + items.length) % items.length : -1;
+            if (next >= 0) { event.preventDefault(); items[next]?.focus(); }
+            if (event.key === "Tab") { triggerRef.current?.focus(); setOpen(false); }
+          }}
           role="menu"
           aria-label="Reading level"
           className="absolute left-0 z-50 mt-2 w-44 rounded-lg border border-line bg-surface-raised p-2 shadow-lg shadow-black/10"
@@ -119,10 +143,12 @@ export function ReadingLevelSwitch() {
               key={value}
               type="button"
               role="menuitemradio"
+              tabIndex={-1}
               aria-checked={value === level}
               onClick={() => {
                 setDocumentLevel(value);
                 setOpen(false);
+                triggerRef.current?.focus();
               }}
               className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface-sunken hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                 value === level ? "text-ink" : "text-ink-muted"

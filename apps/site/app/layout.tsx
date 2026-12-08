@@ -82,7 +82,7 @@ export default function RootLayout({
         </a>
         <SiteHeader>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-6 lg:flex-nowrap lg:gap-x-4">
-            <Link href="/" className="flex shrink-0 items-baseline gap-2">
+            <Link href="/" aria-label="Agent Consent Patterns home" className="flex shrink-0 items-baseline gap-2">
               <span className="font-mono text-xs text-ink-faint" aria-hidden>
                 ACP/
               </span>

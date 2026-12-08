@@ -62,7 +62,7 @@ export default function AboutPage() {
               @agentconsent/react
             </Link>
             :
-            headless primitives plus a themeable default, WCAG 2.2 AA, MIT
+            headless primitives plus a themeable default, designed to support WCAG 2.2 AA, MIT
             licensed.
           </p>
           <p>
@@ -71,9 +71,9 @@ export default function AboutPage() {
             GitHub issues.
           </p>
           <p>
-            Real-world screenshots on pattern pages are reproduced as
-            commentary and critique, with credit to the product. If you own
-            one and want it removed, open an issue and it will be.
+            Product references link to their sources. Interactive demos and
+            code examples are illustrative reconstructions, not product
+            screenshots or evidence of a vendor's current behavior.
           </p>
         </Lvl>
         <Lvl level="academic" className="space-y-5">
@@ -96,9 +96,9 @@ export default function AboutPage() {
               @agentconsent/react
             </Link>
             :
-            headless primitives with a themeable default skin, WCAG 2.2 AA
-            conformant, MIT licensed. The premise: a pattern without a
-            runnable artifact is an opinion.
+            headless primitives with a themeable default skin, designed to
+            support WCAG 2.2 AA and MIT licensed. Automated axe checks cover
+            tested compositions, not complete application conformance.
           </p>
           <p>
             Written and maintained by Charles Wu. Contributions, corrections,
@@ -106,10 +106,9 @@ export default function AboutPage() {
             anti-patterns) in shipped products are welcome via GitHub issues.
           </p>
           <p>
-            Real-world screenshots on pattern pages are reproduced as
-            commentary and critique with product attribution, in the fair-use
-            tradition of design criticism. Owners who want one removed can
-            open an issue; removal is unconditional.
+            Product references link to attributed sources. Interactive demos
+            and code examples are illustrative reconstructions, not reproduced
+            screenshots or verified descriptions of current vendor behavior.
           </p>
         </Lvl>
       </div>

@@ -28,7 +28,7 @@ function applyTheme(next: ThemePreference) {
 // setState — mirrors ReadingLevelSwitch.
 function subscribe(onChange: () => void) {
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== THEME_STORAGE_KEY) return;
+    if (e.key !== null && e.key !== THEME_STORAGE_KEY) return;
     applyTheme(e.newValue === "light" || e.newValue === "dark" ? e.newValue : "system");
     onChange();
   };

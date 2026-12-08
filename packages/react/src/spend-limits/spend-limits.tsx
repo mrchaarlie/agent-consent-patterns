@@ -33,7 +33,7 @@ export type SpendLimitPeriod = "day" | "week" | "month";
  * - `warning`: at or past 80% of the cap.
  * - `reached`: at or over the cap; the agent must ask before doing more.
  */
-export type SpendLimitState = "none" | "ok" | "warning" | "reached";
+export type SpendLimitState = "none" | "ok" | "warning" | "reached" | "invalid";
 
 /** A consumption fact: how much of a limit has been used so far this window. */
 export interface SpendLimitUsage {
@@ -45,6 +45,7 @@ export interface SpendLimitUsage {
 
 interface SpendLimitsSummary {
   total: number;
+  invalid: number;
   ok: number;
   warning: number;
   reached: number;
@@ -101,7 +102,8 @@ function stateFor(used: number, cap: number | null): SpendLimitState {
   // Only an *absent* cap is unbounded. A cap of 0 is the tightest guardrail
   // there is — nothing more allowed — so it fails closed as "reached", never
   // open as "no limit set".
-  if (cap == null) return "none";
+  if (!Number.isFinite(used) || used < 0 || (cap !== null && (!Number.isFinite(cap) || cap < 0))) return "invalid";
+  if (cap === null) return "none";
   if (used >= cap) return "reached";
   if (used / cap >= WARNING_RATIO) return "warning";
   return "ok";
@@ -139,21 +141,24 @@ const Root = React.forwardRef<HTMLElement, SpendLimitsRootProps>(
 
     const ctx = React.useMemo<SpendLimitsContextValue>(() => {
       const usage = new Map(limits.map((l) => [l.id, l.used]));
-      const getUsed = (id: string) => usage.get(id) ?? 0;
+      if (usage.size !== limits.length) throw new Error("SpendLimits limit IDs must be unique");
+      const getUsed = (id: string) => usage.get(id) ?? NaN;
       const getCap = (id: string) =>
-        Object.prototype.hasOwnProperty.call(caps, id) ? caps[id]! : null;
+        Object.prototype.hasOwnProperty.call(caps, id) ? (typeof caps[id] === "number" ? caps[id]! : NaN) : null;
       // The summary counts what's actually in force: it walks the declared
       // limits (not the cap map), so a limit left uncapped still shows up and
       // the tally can never overstate how bounded the agent really is.
       const summary: SpendLimitsSummary = {
         total: limits.length,
+        invalid: 0,
         ok: 0,
         warning: 0,
         reached: 0,
       };
       for (const limit of limits) {
         const state = stateFor(limit.used, getCap(limit.id));
-        if (state === "ok") summary.ok += 1;
+        if (state === "invalid") summary.invalid += 1;
+        else if (state === "ok") summary.ok += 1;
         else if (state === "warning") summary.warning += 1;
         else if (state === "reached") summary.reached += 1;
       }
@@ -252,6 +257,7 @@ const KIND_LABEL: Record<SpendLimitKind, string> = {
 };
 
 const STATE_NOTE: Record<SpendLimitState, string | null> = {
+  invalid: "Invalid limit data. Pause execution until usage and cap are verified.",
   none: null,
   ok: null,
   warning: "Near cap",
@@ -329,9 +335,9 @@ function Limit({
   const state = getState(id);
   // A zero cap has no room at all — the meter reads full, not empty.
   const pct =
-    cap == null ? 0 : cap > 0 ? Math.min(100, (used / cap) * 100) : 100;
+    state === "invalid" ? 100 : cap == null ? 0 : cap > 0 ? Math.min(100, (used / cap) * 100) : 100;
   const readout =
-    cap != null
+    state === "invalid" ? "Usage or cap unavailable" : cap != null
       ? `${formatRange(kind, unit, used, cap)} ${PERIOD_PHRASE[period]}`
       : `${formatAmount(kind, unit, used)} used · no limit set`;
   const note = STATE_NOTE[state];
@@ -388,16 +394,17 @@ function Limit({
             id={capId}
             type="number"
             min={0}
-            inputMode="numeric"
+            inputMode={kind === "spend" ? "decimal" : "numeric"}
+            step={kind === "spend" ? "0.01" : "1"}
             data-acp="limits-cap-input"
             aria-label={`${labelText} cap, per ${period}`}
             aria-describedby={description != null ? descId : undefined}
-            value={cap ?? ""}
+            value={cap != null && Number.isFinite(cap) && cap >= 0 ? cap : ""}
             onChange={(event) => {
               // A cleared or negative field becomes a cap of 0 — the tightest
               // guardrail — so bad input always fails closed, never unbounded.
               const next = event.target.valueAsNumber;
-              setCap(id, Number.isNaN(next) ? 0 : Math.max(0, next));
+              setCap(id, !Number.isFinite(next) ? 0 : Math.max(0, kind === "rate" ? Math.floor(next) : next));
             }}
           />
           {kind === "rate" && (

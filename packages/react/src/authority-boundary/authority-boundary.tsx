@@ -39,7 +39,14 @@ const LEVEL_LABEL: Record<AuthorityLevel, string> = {
   never: "Never",
 };
 
+export interface AuthorityCapability {
+  id: string;
+  disallow?: AuthorityLevel[];
+}
+
 interface AuthorityBoundaryContextValue {
+  capabilities: ReadonlyMap<string, AuthorityCapability>;
+  invalid: ReadonlySet<string>;
   getLevel: (id: string) => AuthorityLevel;
   setLevel: (id: string, level: AuthorityLevel) => void;
   counts: Record<AuthorityLevel, number>;
@@ -68,7 +75,7 @@ function useControllableMap(
   onValueChange: ((value: Record<string, AuthorityLevel>) => void) | undefined
 ): [
   Record<string, AuthorityLevel>,
-  (id: string, level: AuthorityLevel) => void,
+  (id: string, level: AuthorityLevel, base: Record<string, AuthorityLevel>) => void,
 ] {
   const isControlled = value !== undefined;
   const [internal, setInternal] = React.useState<
@@ -76,12 +83,12 @@ function useControllableMap(
   >(() => defaultValue ?? {});
   const current = isControlled ? value : internal;
   const setLevel = React.useCallback(
-    (id: string, level: AuthorityLevel) => {
-      const next = { ...current, [id]: level };
+    (id: string, level: AuthorityLevel, base: Record<string, AuthorityLevel>) => {
+      const next = { ...base, [id]: level };
       if (!isControlled) setInternal(next);
       onValueChange?.(next);
     },
-    [current, isControlled, onValueChange]
+    [isControlled, onValueChange]
   );
   return [current, setLevel];
 }
@@ -90,6 +97,8 @@ function useControllableMap(
 
 export interface AuthorityBoundaryRootProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onSelect" | "defaultValue"> {
+  /** All capabilities and restrictions, declared once as the source of truth. */
+  capabilities: AuthorityCapability[];
   /** Capability id → authority level (controlled). */
   value?: Record<string, AuthorityLevel>;
   /** Initial capability id → authority level (uncontrolled). */
@@ -101,33 +110,48 @@ export interface AuthorityBoundaryRootProps
 
 const Root = React.forwardRef<HTMLElement, AuthorityBoundaryRootProps>(
   function AuthorityBoundaryRoot(
-    { value, defaultValue, onValueChange, children, ...rest },
+    { capabilities, value, defaultValue, onValueChange, children, ...rest },
     ref
   ) {
     const titleId = React.useId();
-    const [levels, setLevel] = useControllableMap(
+    const [levels, updateLevel] = useControllableMap(
       value,
       defaultValue,
       onValueChange
     );
 
     const ctx = React.useMemo<AuthorityBoundaryContextValue>(() => {
-      // Counts derive from the level map, so they're correct regardless of
-      // where Summary sits relative to the list. The map is the settings
-      // surface's single source of truth — give every capability an entry.
-      const counts: Record<AuthorityLevel, number> = {
-        auto: 0,
-        ask: 0,
-        never: 0,
-      };
-      for (const level of Object.values(levels)) counts[level] += 1;
+      const definitions = new Map<string, AuthorityCapability>();
+      const effective: Record<string, AuthorityLevel> = Object.create(null);
+      const invalid = new Set<string>();
+      const counts: Record<AuthorityLevel, number> = { auto: 0, ask: 0, never: 0 };
+      for (const capability of capabilities) {
+        if (definitions.has(capability.id)) throw new Error("AuthorityBoundary capability IDs must be unique");
+        const blocked = new Set(capability.disallow ?? []);
+        const fallback = (["never", "ask"] as const).find(level => !blocked.has(level));
+        if (!fallback) throw new Error("AuthorityBoundary must permit Never or Ask first");
+        definitions.set(capability.id, capability);
+        const stored = Object.prototype.hasOwnProperty.call(levels, capability.id) ? levels[capability.id] : "ask";
+        const valid = AUTHORITY_LEVELS.includes(stored as AuthorityLevel) && !blocked.has(stored as AuthorityLevel);
+        const level = valid ? stored as AuthorityLevel : fallback;
+        if (!valid) invalid.add(capability.id);
+        effective[capability.id] = level;
+        counts[level] += 1;
+      }
       return {
-        getLevel: (id) => levels[id] ?? "ask",
-        setLevel,
+        capabilities: definitions,
+        invalid,
+        getLevel: (id) => effective[id] ?? "never",
+        setLevel: (id, level) => {
+          const capability = definitions.get(id);
+          if (!capability || !AUTHORITY_LEVELS.includes(level) || capability.disallow?.includes(level)) return;
+          // Normalize every entry before emitting, including unchanged invalid grants.
+          updateLevel(id, level, effective);
+        },
         counts,
         titleId,
       };
-    }, [levels, setLevel, titleId]);
+    }, [capabilities, levels, updateLevel, titleId]);
 
     return (
       <AuthorityBoundaryContext.Provider value={ctx}>
@@ -222,12 +246,7 @@ export interface AuthorityBoundaryCapabilityProps
   label: React.ReactNode;
   /** What the agent does with this capability. */
   description?: React.ReactNode;
-  /**
-   * Levels this capability may not be set to. Use it to forbid `auto` on an
-   * irreversible capability, so the UI can't grant standing authority to
-   * something that should always be confirmed.
-   */
-  disallow?: AuthorityLevel[];
+
 }
 
 const ACCESS_LABEL: Record<ScopeAccess, string> = {
@@ -247,20 +266,22 @@ function Capability({
   access,
   label,
   description,
-  disallow,
   ...rest
 }: AuthorityBoundaryCapabilityProps) {
-  const { getLevel, setLevel } = useAuthorityBoundaryContext("Capability");
+  const { getLevel, setLevel, capabilities, invalid } = useAuthorityBoundaryContext("Capability");
+  const capability = capabilities.get(id);
+  if (!capability) throw new Error("AuthorityBoundary.Capability must be declared at Root");
   const name = React.useId();
   const descId = React.useId();
   const level = getLevel(id);
-  const disallowed = new Set(disallow ?? []);
+  const disallowed = new Set(capability.disallow ?? []);
 
   return (
     <li
       data-acp="authority-capability"
       data-access={access}
       data-level={level}
+      data-invalid={invalid.has(id) ? "" : undefined}
       {...rest}
     >
       <div data-acp="authority-capability-body">
@@ -276,6 +297,7 @@ function Capability({
           </p>
         )}
       </div>
+      {invalid.has(id) && <p role="status" data-acp="authority-invalid">Saved authority is invalid. Using {LEVEL_LABEL[level]} until reviewed.</p>}
       <fieldset
         data-acp="authority-control"
         aria-describedby={description != null ? descId : undefined}

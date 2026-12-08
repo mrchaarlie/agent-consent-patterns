@@ -70,7 +70,8 @@ export function AuthorityBoundaryDemo() {
   return (
     <div>
       <DemoFrame>
-        <AuthorityBoundary.Root value={levels} onValueChange={setLevels}>
+        <AuthorityBoundary.Root
+      capabilities={CAPABILITIES} value={levels} onValueChange={setLevels}>
           <AuthorityBoundary.Header>
             <AuthorityBoundary.Icon>⚖</AuthorityBoundary.Icon>
             <AuthorityBoundary.Title>
@@ -94,7 +95,6 @@ export function AuthorityBoundaryDemo() {
                 access={cap.access}
                 label={cap.label}
                 description={cap.description}
-                disallow={cap.disallow}
               />
             ))}
           </AuthorityBoundary.List>

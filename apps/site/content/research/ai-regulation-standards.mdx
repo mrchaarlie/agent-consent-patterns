@@ -1,28 +1,28 @@
-<p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">Regulators and standards bodies are converging on the same demand this whole knowledge base makes: know what your agents can do, write it down, and be able to prove it.</p>
+<p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">Law, certification standards, and voluntary guidance create different obligations. Consent patterns can support governance controls; they do not establish compliance on their own.</p>
 
 ## What it is
 
-A handful of frameworks now set the compliance floor that company AI policy gets built against. The EU AI Act, in force since August 2024 with obligations phasing in through 2026, is the first binding, cross-sector AI law with real penalties — up to €15 million or 3% of global revenue for high-risk-system violations. NIST's AI Risk Management Framework (AI RMF 1.0) and ISO/IEC 42001, the international standard for AI management systems, are the two most widely adopted voluntary frameworks organizations use to structure governance ahead of binding regulation.
+Reviewed November 15, 2026. The EU AI Act is binding law within its scope. Obligations depend on intended use, system classification, and whether an organization is a provider, deployer, or another regulated actor. A customer-service agent does not automatically become legally high-risk because it can issue refunds.
 
-None of these frameworks specify UX. All of them specify outcomes this project's patterns exist to satisfy: documented acceptable use, bounded agent authority, human oversight of consequential decisions, and a durable record of what happened.
+The [European Commission's application timeline](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) distinguishes general applicability on August 2, 2026 from later high-risk milestones: December 2, 2027 for relevant Annex III systems and August 2, 2028 for relevant regulated-product systems. Check the [consolidated legislation](https://eur-lex.europa.eu/eli/reg/2024/1689) for the system and transition provisions that apply.
+
+[NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework) is voluntary risk-management guidance, not a blanket legal requirement. [ISO/IEC 42001](https://www.iso.org/standard/42001) is a certifiable AI management-system standard. Certification scope and applicable controls require their own assessment.
 
 ## Why it matters
 
-- **"We didn't know our employees were using AI" is not a defense.** The EU AI Act's governance obligations apply regardless of whether use was sanctioned — making [discovery and governance](/research/discovery-and-governance/) a compliance requirement, not just a security best practice.
-- **Auditability stops being optional.** ISO/IEC 42001 requires organizations to demonstrate their AI management system is operating as documented — a requirement that only a real [audit trail](/research/auditability/) can satisfy.
-- **Human oversight is named explicitly.** The EU AI Act's high-risk obligations and NIST's AI RMF both call out human oversight of automated decisions as a required control, not a nice-to-have — the regulatory backing for [human-in-the-loop](/research/human-in-the-loop/) design.
-- **Standards compliance and shadow AI are directly opposed.** An unregistered agent operating outside any inventory cannot be brought into scope for any of these frameworks — another reason [shadow AI](/research/shadow-ai/) is now a governance priority, not just a security one.
+- Human oversight requires an effective process, informed reviewers, and authority to intervene. Adding an approval dialog alone does not prove that process works.
+- Logs, inventories, and permission boundaries can provide evidence for governance. Their required scope, retention, and handling depend on the applicable obligations.
+- Operational stakes and legal risk categories answer different questions. Use both when assessing an agent.
 
 ## Best practices
 
-- **Treat the written [AI acceptable-use policy](/research/enterprise-ai-policy/) as the compliance artifact**, not just an HR document — both ISO 42001 and NIST AI RMF expect one to exist and be enforced.
-- **Map agent capabilities to risk tiers**, the way the EU AI Act tiers AI systems by risk level — a support agent that can read tickets is a different risk class from one that can issue refunds.
-- **Keep the audit trail complete enough to reconstruct a decision** after the fact: identity, authority, action, and outcome, per [Auditability & Accountability](/research/auditability/).
-- **Build oversight into the product, not just the policy.** Regulatory human-oversight requirements are satisfied by real approval gates in the agent's execution path, not by a policy document nobody enforces technically.
-- **Revisit scope as obligations phase in.** The EU AI Act's staged timeline through 2026 means compliance requirements for a given agent can tighten after it's already shipped — design for revisable scope, not one-time sign-off.
+- Record the applicable legal provision or standard control, the responsible owner, and the evidence required. Separate mandatory duties from recommended product safeguards.
+- Map the agent's intended use and deployment context before assigning a statutory category.
+- Connect [human oversight](/research/human-in-the-loop/) to [auditability](/research/auditability/) and real execution controls. Keep personal data out of logs unless necessary, and define access and retention.
+- Recheck the legal timeline and guidance when the deployment changes. Date the assessment rather than treating this summary as permanent.
 
-## Examples
+## Illustrative examples
 
-- An organization classifies its customer-service agent as limited-risk under the EU AI Act, but still implements a full audit trail and human escalation path because its refund-issuing capability crosses into higher-risk territory.
-- A company pursuing ISO/IEC 42001 certification uses its existing agent inventory and access logs as evidence for the audit, rather than building governance documentation from scratch after the fact.
-- A NIST AI RMF-aligned program requires every new agent deployment to document its risk tier, data access, and human-oversight point before it goes live — the same three questions [discovery and governance](/research/discovery-and-governance/) tooling already tracks.
+- A team separately assesses a refund agent's product risk, the law governing its intended use, and controls for financial authorization.
+- An organization seeking ISO/IEC 42001 certification maps agent inventories and logs to its management-system scope.
+- A NIST-aligned team uses a documented risk review to choose escalation and monitoring controls without describing the voluntary framework as law.

@@ -69,3 +69,39 @@ test.describe("Reading level switcher", () => {
     });
   }
 });
+
+for (const theme of ["light", "dark"]) {
+  test(`mobile keyboard navigation and axe in ${theme} theme`, async ({page}) => {
+    await page.setViewportSize({width:375,height:812});
+    await page.goto("/");
+    await page.locator('[data-acp="theme-switch"] select').selectOption(theme);
+    await expect(page.locator('header').getByRole('link',{name:'Agent Consent Patterns home'})).toBeVisible();
+    const trigger=page.locator(SWITCH).getByRole('button',{name:/Reading level/});
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitemradio',{name:'Default',exact:true})).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(page.getByRole('menuitemradio',{name:'Academic',exact:true})).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(page.getByRole('menuitemradio',{name:'Caveman',exact:true})).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitemradio',{name:'Default',exact:true})).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
+test('production Markdown discovery is served',async ({page,request})=>{
+  await page.goto('/about/');
+  await expect(page.locator('link[rel="alternate"][type="text/markdown"]').first()).toHaveAttribute('href',/\.md$/);
+  for(const path of ['/about.md','/library.md','/llms.txt','/llms-full.txt']) {
+    const response=await request.get(path);
+    expect(response.ok()).toBe(true);
+    const body=await response.text();
+    expect(body.length).toBeGreaterThan(200);
+    expect(body).not.toContain('Link href=');
+  }
+});

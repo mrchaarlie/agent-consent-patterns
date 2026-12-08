@@ -249,6 +249,7 @@ import { AuthorityBoundary } from "@agentconsent/react";
 import "@agentconsent/react/theme.css";
 
 <AuthorityBoundary.Root
+      capabilities={[{ id: "read-inbox" }, { id: "send-email" }, { id: "delete-thread", disallow: ["auto"] }]}
   value={levels}                        // { [id]: "auto" | "ask" | "never" }
   onValueChange={setLevels}
 >
@@ -282,14 +283,11 @@ import "@agentconsent/react/theme.css";
       access="delete"
       label="Permanently delete"
       description="Irreversibly remove a conversation."
-      disallow={["auto"]}        // standing autonomy barred for the irreversible
     />
   </AuthorityBoundary.List>
 </AuthorityBoundary.Root>
 ```
 
-The level map (`value` / `defaultValue`) is the single source of truth: give
-every capability an entry so the summary counts what's actually in force. Use
-`disallow` to bar a level a capability should never hold. All parts are unstyled
+Declare all capability IDs and `disallow` restrictions in Root `capabilities`. The `value` / `defaultValue` map holds saved choices; missing choices default to Ask first. Invalid or newly prohibited saved levels fall back to Never (or Ask first if Never is prohibited), with a visible warning. Summary and callbacks use the normalized effective map. All parts are unstyled
 primitives with `data-acp` attributes; skip `theme.css` and style them yourself,
 or override the `--acp-*` tokens to retheme.

@@ -5,8 +5,8 @@
 // agent fetching a pattern page gets a wall of hydration markup and no prose.
 // This script mirrors the same content as plain Markdown (and one llms.txt
 // index, per the llmstxt.org convention) sourced directly from the content
-// files — MDX, the patterns table, the glossary/principles data — so the
-// agent-readable view can never drift from the human one.
+// files — MDX, the patterns table, the glossary/principles data — with validation of the
+// agent-readable output after generation.
 //
 // Runs as the site's `postbuild` step; regenerates on every `next build`.
 
@@ -95,6 +95,8 @@ function pickHuman(jsx) {
  */
 function proseToMarkdown(jsx) {
   let s = jsx;
+  s = s.replace(/<(?:Link|a)\s+[^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/(?:Link|a)>/g,
+    (_, href, text) => `[${text.replace(/\s+/g, " ").trim()}](${href})`);
   s = s.replace(/\{"\s*"\}/g, " "); // {" "} spacer → space
   s = s.replace(/\{'\s*'\}/g, " ");
   // <P slug="x">Text</P> → [Text](/patterns/x/)
@@ -102,14 +104,15 @@ function proseToMarkdown(jsx) {
     /<P\s+slug="([^"]+)"\s*>([\s\S]*?)<\/P>/g,
     (_, slug, text) => `[${text.replace(/\s+/g, " ").trim()}](/patterns/${slug}/)`,
   );
-  s = s.replace(/<strong[^>]*>/g, "**").replace(/<\/strong>/g, "**");
-  s = s.replace(/<em[^>]*>/g, "_").replace(/<\/em>/g, "_");
+  s = s.replace(/<strong[^>]*>([\s\S]*?)<\/strong>/g, (_, text) => `**${text.trim()}**`);
+  s = s.replace(/<em[^>]*>([\s\S]*?)<\/em>/g, (_, text) => `_${text.trim()}_`);
   // Paragraph boundaries.
   s = s.replace(/<p[^>]*>/g, "").replace(/<\/p>/g, "\n\n");
   // Drop fragments and any remaining markup delimiters. Strip the individual
   // delimiter characters rather than matching whole tags: overlapping malformed
   // tags can otherwise re-form after a single multi-character replacement.
-  s = s.replace(/[<>]/g, "");
+  s = s.replace(/<\/?(?:p|div|span)(?:\s[^>]*)?>|<>|<\/>/g, "");
+  if (/[<>]/.test(s)) throw new Error("Unsupported markup in prose mirror");
   s = decodeEntities(s);
   // Normalize whitespace inside paragraphs, collapse blank runs.
   s = s
@@ -452,7 +455,7 @@ function renderLlmsTxt(patterns, categories, researchTopics) {
     "",
     "> UX patterns for AI agent permissions, consent, and human-in-the-loop control. A reference taxonomy of 12 named patterns plus a headless, accessible React implementation (@agentconsent/react). This file and the linked Markdown mirrors are the agent-readable view of the site.",
     "",
-    "Every pattern documents the problem it solves, its anatomy, when (not) to use it, real-world examples, accessibility notes, anti-patterns, and code. The linked `.md` files are plain-Markdown mirrors of each human page. The human site offers each prose block at three reading levels (Caveman / Human / Academic); these mirrors carry the canonical Human copy.",
+    "Every pattern documents the problem it solves, its anatomy, when (not) to use it, real-world examples, accessibility notes, anti-patterns, and code. The linked `.md` files are plain-Markdown mirrors of each human page. Pattern essays and core guides offer three reading levels (Caveman / Human / Academic); research digests use a single level. These mirrors carry the canonical Human copy.",
     "",
     "## Patterns",
     "",

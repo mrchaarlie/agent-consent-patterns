@@ -20,7 +20,8 @@ const DEFAULTS = {
 
 function Demo(props: Partial<AuthorityBoundaryRootProps>) {
   return (
-    <AuthorityBoundary.Root defaultValue={{ ...DEFAULTS }} {...props}>
+    <AuthorityBoundary.Root
+      capabilities={[{ id: "read-inbox" }, { id: "send-email" }, { id: "delete-thread", disallow: ["auto"] }]} defaultValue={{ ...DEFAULTS }} {...props}>
       <AuthorityBoundary.Header>
         <AuthorityBoundary.Icon>⚖</AuthorityBoundary.Icon>
         <AuthorityBoundary.Title>
@@ -50,7 +51,6 @@ function Demo(props: Partial<AuthorityBoundaryRootProps>) {
           access="delete"
           label="Delete threads"
           description="Permanently remove a conversation."
-          disallow={["auto"]}
         />
       </AuthorityBoundary.List>
     </AuthorityBoundary.Root>

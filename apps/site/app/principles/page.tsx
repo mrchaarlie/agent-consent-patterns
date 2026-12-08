@@ -200,7 +200,7 @@ const PRINCIPLES: Principle[] = [
             answer is the one your tired hand finds first.
           </p>
           <p>
-            Every deciding-surface here points Escape and the resting cursor
+            Every modal deciding-surface here points Escape and the resting cursor
             at the smallest answer, and <P slug="injection-flag">
               Injection Flag
             </P>{" "}
@@ -220,7 +220,7 @@ const PRINCIPLES: Principle[] = [
             they were; the safe default is the one their reflexes reach first.
           </p>
           <p>
-            Every decision surface here routes Escape and initial focus to the
+            Every modal decision surface here routes Escape and initial focus to the
             least-committal choice, and{" "}
             <P slug="injection-flag">Injection Flag</P> makes the point
             sharply: the fastest way out of the prompt is to <em>not</em>{" "}
@@ -241,7 +241,7 @@ const PRINCIPLES: Principle[] = [
             gesture lands on the least-committal option in every modality.
           </p>
           <p>
-            Concretely, every decision surface in this library routes Escape
+            Concretely, every modal decision surface in this library routes Escape
             and initial focus to the safe exit, and{" "}
             <P slug="injection-flag">Injection Flag</P> is the principle at
             its sharpest, where the cautious default is also the correct
