@@ -118,7 +118,7 @@ The demo is the `IrreversibilityGate` component from `@agentconsent/react`. Vary
 <div data-lvl="caveman">
 
 - **Small, walk-back-able things.** Making someone type a word to file a letter in a drawer is theater, and it teaches them the heavy gate is noise, so it won't stop them at the cliff either.
-- **The same forever-act, forty times a day.** Typing the word forty times is its own numbness. Set a standing rule instead, [Authority Boundary](/patterns/authority-boundary/) or [Spend & Rate Limits](/patterns/spend-rate-limits/).
+- **The same forever-act, forty times a day.** Typing the word forty times is its own numbness. Group the work for [individual review](/patterns/batch-approval/) or reduce the harm. A budget or standing rule does not make a permanent act safe.
 - **Instead of building an undo.** The best gate is not needing one. A rope back up beats a scarier cliff-sign, every time the system can offer the rope.
 
 </div>
@@ -126,7 +126,7 @@ The demo is the `IrreversibilityGate` component from `@agentconsent/react`. Vary
 <div data-lvl="human">
 
 - **Reversible, low-stakes actions.** Gating an archive or a draft-save with type-to-confirm is friction theatre; it teaches users that the heavy gate is noise and blunts it for the actions that need it.
-- **High-frequency actions in a hot loop.** If the user takes the same irreversible action dozens of times a session, the answer is a standing authority boundary or a spend limit, not a phrase typed forty times.
+- **High-frequency actions in a hot loop.** If the user takes the same irreversible action dozens of times a session, redesign the workflow or use [Batch Approval](/patterns/batch-approval/) with individual review for high-stakes items. Standing authority and budgets do not remove the need for review of irreversible actions.
 - **As a substitute for reversibility.** The best gate is not needing one, prefer an undo window over a scary confirm wherever the system can offer it.
 
 </div>
@@ -134,7 +134,7 @@ The demo is the `IrreversibilityGate` component from `@agentconsent/react`. Vary
 <div data-lvl="academic">
 
 - **Reversible, low-stakes actions.** Heavy-gating an archive is friction theater with a compounding cost: each unearned ceremony devalues the ceremony everywhere, and the gradient (the pattern's actual mechanism) flattens back toward uniform friction.
-- **High-frequency irreversible actions.** A phrase typed forty times a session becomes motor memory, which is precisely the state type-to-confirm exists to prevent; at frequency, the correct instrument is standing policy ([Authority Boundary](/patterns/authority-boundary/) or [Spend & Rate Limits](/patterns/spend-rate-limits/)), with the gate reserved for the exceptional case.
+- **High-frequency irreversible actions.** A phrase typed forty times a session becomes motor memory, which is precisely the state type-to-confirm exists to prevent; at frequency, reduce irreversibility or organize individual review in [Batch Approval](/patterns/batch-approval/). Standing policy and numerical caps must not silently exempt irreversible actions.
 - **As a substitute for reversibility.** The gate prices irreversibility; engineering *reversibility* removes it. An undo window strictly dominates a heavier confirm (it protects against the errors that survive any gate), so the confirm ceremony should be read as the residual for actions the system genuinely cannot make recoverable.
 
 </div>
@@ -241,6 +241,7 @@ import { IrreversibilityGate } from "@agentconsent/react";
 import "@agentconsent/react/theme.css";
 
 <IrreversibilityGate.Root
+  actionId={proposal.id} // immutable identity; change it whenever parameters change
   severity="irreversible"        // "reversible" | "undoable" | "irreversible"
   confirmPhrase="DELETE"          // required-type gate, irreversible tier only
   onConfirm={() => execute(action)}

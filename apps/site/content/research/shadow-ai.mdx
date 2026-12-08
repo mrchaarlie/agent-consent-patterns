@@ -2,15 +2,15 @@
 
 ## What it is
 
-Shadow AI is AI use — chatbots, browser extensions, coding assistants, autonomous agents — that runs outside an organization's sanctioned tools and visibility. It is the agent-era successor to shadow IT, and it is now mainstream: Verizon's 2026 Data Breach Investigations Report found regular employee use of unapproved AI tools tripled to 45% in a year, with 67% of that usage happening through personal, non-corporate accounts on corporate devices.
+Shadow AI is AI use — chatbots, browser extensions, coding assistants, autonomous agents — that runs outside an organization's sanctioned tools and visibility. It is the agent-era successor to shadow IT, and it is now mainstream: In the [2026 Verizon DBIR](https://www.verizon.com/business/resources/Tbdf/reports/2026-dbir-data-breach-investigations-report.pdf), 45% of employees were regular AI users on corporate devices, up from 15%. This includes authorized and unauthorized AI use. In its discussion of unauthorized GenAI services, 67% of users accessed AI through non-corporate accounts on corporate devices; that figure describes users, not traffic.
 
 The risk isn't the AI use itself — it's that unsanctioned tools sit outside every control this knowledge base describes. There is no [agent identity](/research/agent-identity/) to scope, no inventory to govern, no audit trail, and no way to enforce [least privilege](/research/least-privilege/) on a tool security never knew existed.
 
 ## Why it matters
 
-- **It's already a measurable breach cost.** IBM's Cost of a Data Breach Report 2025 found organizations with high shadow AI use paid a $670,000 premium on the average breach, and one in five organizations had suffered a breach specifically caused by shadow AI.
+- **It's already a measurable breach cost.** IBM's Cost of a Data Breach Report 2025 found organizations with high shadow AI use had average breach costs $670,000 higher than organizations with low or no shadow AI use; one in five sampled organizations reported a breach due to shadow AI. These are observational findings from organizations already experiencing breaches, not population-wide prevalence. [IBM report release](https://newsroom.ibm.com/2025-07-30-ibm-report-13-of-organizations-reported-breaches-of-ai-models-or-applications%2C-97-of-which-reported-lacking-proper-ai-access-controls).
 - **The data leaking out is valuable.** Verizon's DBIR found the most common data type submitted to external generative AI tools was company source code, followed by images, structured data, and technical documentation — intellectual property leaving through a channel with no [auditability](/research/auditability/).
-- **Governance is the exception, not the rule.** IBM found 63% of breached organizations had no formal AI governance policy in place at all, and shadow AI now ranks third among non-malicious insider actions in breach data (Verizon).
+- **Governance is the exception, not the rule.** IBM found 63% of sampled breached organizations either lacked an AI governance policy or were still developing one, and shadow AI now ranks third among non-malicious insider actions in breach data (Verizon).
 - **Bans don't work.** Employees adopt unsanctioned tools because sanctioned ones are missing, slow to approve, or worse than the free alternative — the same pressure that has always driven shadow IT (Keeper Security).
 
 ## Best practices
@@ -18,10 +18,10 @@ The risk isn't the AI use itself — it's that unsanctioned tools sit outside ev
 - **Discover before you decide.** You can't scope, gate, or govern what you don't know exists — see [Discovery & Governance](/research/discovery-and-governance/) for the inventory-first playbook (Forrester's AEGIS, BigID's AAM).
 - **Replace the ban with a paved road.** Ship a sanctioned tool with the same convenience as the unsanctioned one, and usage shifts from shadow to governed — the consistent finding across shadow AI research (Keeper Security).
 - **Write the policy before buying the tooling.** See [Enterprise AI Policy & Acceptable Use](/research/enterprise-ai-policy/) for what that policy needs to cover.
-- **Treat personal-account use as a distinct risk surface.** Two-thirds of shadow AI traffic in Verizon's data bypassed corporate accounts entirely — DLP and access controls built around corporate SSO don't see it.
+- **Treat personal-account use as a distinct risk surface.** Verizon reports non-corporate accounts among 67% of users in its unauthorized-GenAI discussion — DLP and access controls built around corporate SSO don't see it.
 - **Monitor for the behavior, not just the tool.** Unusual data egress toward AI-shaped endpoints is a detectable signal even before a specific tool is named and blocked.
 
-## Examples
+## Illustrative examples
 
 - A DLP program flags source code repeatedly pasted into a browser-based AI tool from a developer's corporate laptop — the leak Verizon's report identifies as the most common shadow AI exposure.
 - A security team runs an AAM-style inventory sweep and discovers a marketing workflow tool has accumulated read access to the customer database through an integration nobody in IT approved (BigID's convergence model, applied to shadow AI discovery).

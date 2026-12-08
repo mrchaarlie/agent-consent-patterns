@@ -75,6 +75,7 @@ export type {
 export { ConsentMemory } from "./consent-memory/consent-memory";
 export type {
   ConsentDurability,
+  ConsentMemoryChoice,
   ConsentMemoryRootProps,
   ConsentMemoryHeaderProps,
   ConsentMemoryIconProps,
@@ -90,6 +91,7 @@ export type {
 export { AuthorityBoundary, AUTHORITY_LEVELS } from "./authority-boundary/authority-boundary";
 export type {
   AuthorityLevel,
+  AuthorityCapability,
   AuthorityBoundaryRootProps,
   AuthorityBoundaryHeaderProps,
   AuthorityBoundaryIconProps,

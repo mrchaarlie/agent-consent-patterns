@@ -10,7 +10,7 @@ of the 12 patterns documented at [agentconsent.dev](https://agentconsent.dev).
 
 The components provide interaction and accessibility semantics; your application supplies
 the language, data, callbacks, and visual treatment. Built on Radix UI primitives, designed
-for keyboard operation and WCAG 2.2 AA, and axe-tested in both unit and real-browser tests.
+to support keyboard operation and WCAG 2.2 AA, with axe checks on tested compositions. Automated checks do not establish full conformance; test the final application with keyboard, screen readers, zoom, and touch.
 
 ## Install
 
@@ -18,7 +18,7 @@ for keyboard operation and WCAG 2.2 AA, and axe-tested in both unit and real-bro
 npm install @agentconsent/react
 ```
 
-Requires React 18 or later. Ships ESM and CJS builds with TypeScript types.
+Supports React 18.2 and React 19. Ships ESM and CJS builds with TypeScript types.
 
 ## Quick start
 
@@ -92,3 +92,24 @@ Report vulnerabilities privately as described in
 ## License
 
 [MIT](https://github.com/mrchaarlie/agent-consent-patterns/blob/main/LICENSE)
+
+
+## Migrating to 0.2
+
+`ConsentMemory.Root` now requires `options` with `{value, durability}` entries
+matching its rendered options. Unavailable choices cannot submit.
+`AuthorityBoundary.Root` now requires `capabilities` with `{id, disallow?}` entries.
+Move restrictions from each `Capability` to this Root schema. Invalid persisted
+levels use a safe fallback and display a warning; update trusted policy separately.
+Change `IrreversibilityGate.Root`'s `actionId` whenever the immutable proposal changes
+to reset typed confirmation. Remount other review surfaces with `key={proposal.id}`.
+
+See the [library guide](https://agentconsent.dev/library/) for the Root API table,
+Next.js client-wrapper example, async execution flow, and run/identity contracts.
+Buttons accept `disabled`; the host owns pending/error handling, duplicate-submit
+prevention, trusted authorization, quotas, revocation and actual cancellation.
+
+
+In Next.js App Router, import compound components and define callbacks inside a
+`"use client"` wrapper. Import that wrapper from a Server Component. Accessing
+`ActionPreview.Root` directly from a Server Component is not supported.

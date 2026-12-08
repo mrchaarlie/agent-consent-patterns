@@ -115,22 +115,263 @@ Select a primitive through the pattern taxonomy rather than by component name al
 
 <div data-lvl="caveman">
 
-Every box you install has a paper trail back to this code, built in the open, checked by machines for wrong colors and broken tabs, and a real person to tell if you find a hole.
+Every box you install has a paper trail back to this code, built in the open, checked by machines, and a real person to tell if you find a hole. Check the finished app with keys, a screen reader, and zoom too.
 
 </div>
 
 <div data-lvl="human">
 
-Every published release is built and published from GitHub Actions using npm Trusted Publishing, with provenance that links the package back to the exact source commit and workflow run — verify it yourself with `npm audit signatures`. No install scripts run on install. Every component ships WCAG 2.2 AA accessible and is checked with axe in both unit and real-browser tests. Found a vulnerability? See [SECURITY.md](https://github.com/mrchaarlie/agent-consent-patterns/blob/main/SECURITY.md) for private reporting.
+Every published release is built and published from GitHub Actions using npm Trusted Publishing, with provenance that links the package back to the exact source commit and workflow run — verify it yourself with `npm audit signatures`. No install scripts run on install. Components are designed to support WCAG 2.2 AA, with axe checks on tested compositions. Automated checks do not establish conformance of your application. Test keyboard flows, screen-reader announcements, zoom, and touch in the final composition. Found a vulnerability? See [SECURITY.md](https://github.com/mrchaarlie/agent-consent-patterns/blob/main/SECURITY.md) for private reporting.
 
 </div>
 
 <div data-lvl="academic">
 
-Releases are built and published exclusively through GitHub Actions using npm Trusted Publishing; each package carries provenance attestation binding it to its source commit and build workflow, verifiable with `npm audit signatures`. The package defines no install scripts. Accessibility conformance (WCAG 2.2 AA) is enforced with axe-core across jsdom unit tests and real-browser Playwright tests. Vulnerability reports are handled under a private-disclosure policy — see [SECURITY.md](https://github.com/mrchaarlie/agent-consent-patterns/blob/main/SECURITY.md).
+Releases are built and published exclusively through GitHub Actions using npm Trusted Publishing; each package carries provenance attestation binding it to its source commit and build workflow, verifiable with `npm audit signatures`. The package defines no install scripts. The components target WCAG 2.2 AA; axe-core checks cover tested compositions in jsdom and real browsers. Full conformance requires human evaluation of the final application, including assistive technology and reflow. Vulnerability reports are handled under a private-disclosure policy — see [SECURITY.md](https://github.com/mrchaarlie/agent-consent-patterns/blob/main/SECURITY.md).
 
 </div>
 
 - **npm provenance** — released via GitHub Actions with npm Trusted Publishing; verify with `npm audit signatures`.
-- **WCAG 2.2 AA** — axe-tested in unit and real-browser tests.
-- **MIT licensed** — [read the security policy](https://github.com/mrchaarlie/agent-consent-patterns/blob/main/SECURITY.md) or [verify provenance on npm](https://www.npmjs.com/package/@agentconsent/react).
+- **Accessibility target: WCAG 2.2 AA.** Automated axe checks cover tested compositions; manual evaluation is still required.
+- **MIT licensed.** [Read the license](https://github.com/mrchaarlie/agent-consent-patterns/blob/main/LICENSE), [read the security policy](https://github.com/mrchaarlie/agent-consent-patterns/blob/main/SECURITY.md) or [verify provenance on npm](https://www.npmjs.com/package/@agentconsent/react).
+
+## Version 0.2 migration
+
+<div data-lvl="caveman">
+
+List choices and rules at the Root. A bad saved choice must not become a hidden yes. Give each dangerous act its own ID.
+
+</div>
+
+<div data-lvl="human">
+
+Version 0.2 adds required Root schemas to Consent Memory and Authority Boundary. Declare the available choices in `options` and capability restrictions in `capabilities`, then render matching parts. Invalid authority falls back to Never, or Ask first when Never is prohibited. Use a new `actionId` whenever a gated proposal changes. These components display consent; your server enforces it.
+
+</div>
+
+<div data-lvl="academic">
+
+Version 0.2 makes option membership and capability constraints authoritative Root data, removing render-order-dependent validation. Effective authority maps are normalized before display and emission. Proposal identity invalidates typed confirmation. UI state remains distinct from authorization in the trusted execution layer.
+
+</div>
+
+```tsx
+<ConsentMemory.Root
+  options={[{ value: "once", durability: "once" }]}
+  defaultValue="once"
+  onAllow={allow}
+  onDeny={deny}
+>
+  <ConsentMemory.Options>
+    <ConsentMemory.Option value="once" durability="once"
+      label="Just this once" consequence="Ask again next time." />
+  </ConsentMemory.Options>
+  <ConsentMemory.Allow>Allow once</ConsentMemory.Allow>
+</ConsentMemory.Root>
+
+<AuthorityBoundary.Root
+  capabilities={[{ id: "delete", disallow: ["auto"] }]}
+  value={levels}
+  onValueChange={setLevels}
+>
+  <AuthorityBoundary.Capability id="delete" access="delete" label="Delete" />
+</AuthorityBoundary.Root>
+```
+
+<div data-lvl="caveman">
+
+In Next.js, put these parts and their callbacks in a file starting with `"use client"`. Import that wrapper into your page.
+
+</div>
+
+<div data-lvl="human">
+
+For Next.js App Router, compose compound parts such as `ActionPreview.Root` and event handlers inside a `"use client"` wrapper. Import the wrapper from your Server Component. The packed entry preserves its client directive, but compound object properties cannot be composed directly across the server boundary.
+
+</div>
+
+<div data-lvl="academic">
+
+The package supports React 18.2 and React 19. App Router integration requires compound-member access and event callback definitions within a client wrapper. Server Components import that complete wrapper; the emitted client directive alone does not make object-member composition serializable across React's server boundary.
+
+</div>
+
+## Root API reference
+
+| Primitive | Required Root data and callbacks | State and defaults |
+| --- | --- | --- |
+| `ScopedGrant` | `onGrant(ids)` | `value` / `defaultValue` scope IDs; `requiredScopes` are always included; `onCancel` optional |
+| `ProgressiveScope` | `onAllowOnce`, `onAllowAlways`, `onDeny` | Inline by default; controlled `asModal`, `open`, `onOpenChange` |
+| `ConnectionCard` | Children describing the connection | `status` defaults to `active`; actions use host button handlers |
+| `ActionPreview` | `onApprove`, `onReject` | `consequence` defaults to `reversible`; optional controlled modal |
+| `IrreversibilityGate` | `onConfirm`, `onCancel` | `severity` defaults to `irreversible`; phrase is required only when `confirmPhrase` is supplied; change `actionId` with the proposal |
+| `BatchApproval` | `items`, `onApprove(ids)`, `onReject(ids)` | `value` / `defaultValue` selection; `requiresReview` items excluded from bulk actions |
+| `ConsentMemory` | `options`, `onAllow(value)`, `onDeny` | `value` / `defaultValue`; no selection unless provided; unknown values cannot submit |
+| `AuthorityBoundary` | `capabilities` | `value` / `defaultValue` maps; omitted levels default to `ask`; invalid levels use a safe fallback |
+| `SpendLimits` | `limits` usage facts | `value` / `defaultValue` caps; missing cap is unbounded; invalid data is blocked, zero cap is reached |
+| `InjectionFlag` | `onProceed`, `onDismiss` | Inline by default; optional controlled modal |
+| `ActionReceipt` | Children describing the result | `outcome` defaults to `completed`, `reversibility` to `reversible`; Undo uses a host handler |
+| `CredentialHandoff` | `onHandoff`, `onCancel` | Inline; no credential collection or OAuth implementation |
+
+<div data-lvl="caveman">
+
+Use the Title part to name each box. Use native button props to disable actions while work runs. Check the final app with keys, zoom, and a screen reader.
+
+</div>
+
+<div data-lvl="human">
+
+Each compound component exports TypeScript prop types and uses `data-acp` hooks. Title parts provide accessible names. Buttons accept native props such as `disabled`; callbacks return control to the host and do not automatically await work, persist grants, or prevent duplicate requests. Counts and limits must come from trusted data. Use finite non-negative amounts, integer action counts, and a defined currency precision; reserve money atomically on the server using integer minor units.
+
+</div>
+
+<div data-lvl="academic">
+
+Exported prop interfaces define the complete public type contract. Native button props permit host-managed pending states; callbacks do not constitute an execution transaction. Consumers own deduplication, persistence, request cancellation, error recovery, and accessible naming of composed parts. Numeric inputs require finite non-negative values, integer rate counts, and an explicit monetary unit/precision contract.
+
+</div>
+
+## Compose an execution flow
+
+<div data-lvl="caveman">
+
+Show the exact act. Bind the yes to that act's ID. Check the yes at the server. Save room in the budget before work starts. Record what really happened, even if only half finished. Stop new work when the user revokes access.
+
+</div>
+
+<div data-lvl="human">
+
+A complete flow connects Scoped Grant or Progressive Scope to a visible Connection Card, then Action Preview and any required Irreversibility Gate. The server checks the immutable proposal against the principal's rights and current grant, reserves quota, and executes once. An Action Receipt records the outcome. Revocation and mid-run controls must reach the executor; changing a label is insufficient. If the agent follows untrusted content, use Injection Flag before a separate action approval. Credential Handoff starts a provider-owned flow with state validation and PKCE where supported; secrets stay outside prompts and logs.
+
+</div>
+
+<div data-lvl="academic">
+
+Bind each approval to an immutable proposal ID and digest, actor identity, principal, parameters, grant version, and expiry. The trusted executor validates the current principal/grant intersection and revocation state immediately before execution, atomically reserves quota, and uses idempotency keys to reconcile retries. Receipts distinguish completed, failed, and partially completed effects. OAuth handoffs validate state and use PKCE where applicable; provider credentials must not enter the agent context. Stopping acknowledges executor state rather than assuming rollback.
+
+</div>
+
+```tsx
+"use client";
+import { useRef, useState } from "react";
+import { ActionPreview } from "@agentconsent/react";
+
+type Proposal = { id: string; recipient: string; subject: string };
+
+export function ReviewEmail({ proposal }: { proposal: Proposal }) {
+  const busy = useRef(false);
+  const [status, setStatus] = useState("Ready for review");
+  const [pending, setPending] = useState(false);
+  const [done, setDone] = useState(false);
+
+  async function approve() {
+    if (busy.current || done) return;
+    busy.current = true;
+    setPending(true);
+    setStatus("Sending request");
+    try {
+      // The server resolves this immutable proposal, not fresh model arguments.
+      // It validates CSRF/session, rights, current grant, expiry and quota, and
+      // deduplicates this ID. An uncertain response must reconcile the same ID.
+      const response = await fetch("/api/proposals/execute", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": proposal.id },
+        body: JSON.stringify({ proposalId: proposal.id }),
+      });
+      if (!response.ok) throw new Error("Execution was not confirmed");
+      setDone(true);
+      setStatus("Execution confirmed. Show the server's action receipt.");
+    } catch {
+      setStatus("Could not confirm the result. Check status or retry the same proposal ID.");
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }
+
+  return <ActionPreview.Root onApprove={approve} onReject={() => { setDone(true); setStatus("Declined. Invalidate this proposal on the server."); }}>
+    <ActionPreview.Title>Send email?</ActionPreview.Title>
+    <ActionPreview.Fields>
+      <ActionPreview.Field label="To">{proposal.recipient}</ActionPreview.Field>
+      <ActionPreview.Field label="Subject">{proposal.subject}</ActionPreview.Field>
+    </ActionPreview.Fields>
+    <p role="status">{status}</p>
+    <ActionPreview.Actions>
+      <ActionPreview.Reject disabled={pending || done}>Cancel</ActionPreview.Reject>
+      <ActionPreview.Approve disabled={pending || done}>{pending ? "Waiting" : "Send email"}</ActionPreview.Approve>
+    </ActionPreview.Actions>
+  </ActionPreview.Root>;
+}
+// Render <ReviewEmail key={proposal.id} proposal={proposal} /> so a new proposal
+// starts with fresh UI state. This example requires your own trusted API.
+```
+
+<div data-lvl="caveman">
+
+Cancel means no before work starts. After work starts, ask the server to stop. A lost connection does not mean nothing happened.
+
+</div>
+
+<div data-lvl="human">
+
+This is an integration example, not a working backend. In production, decline must close or invalidate the proposal, and successful execution must display a server-supplied receipt. A denied, expired, or revoked grant requires a new review. Aborting a browser request only stops waiting; it does not prove the action stopped. Use a dedicated cancellation endpoint, reconcile uncertain outcomes, and show any partial effects and available recovery. Pending requests must not leave a stale approval button active.
+
+</div>
+
+<div data-lvl="academic">
+
+The example assumes a host API and shows client coordination only. Decline invalidates the proposal; execution success resolves to an authoritative receipt. Denial, expiry, and revocation are terminal for that proposal's authority. Transport aborts do not imply executor cancellation or rollback. Dedicated cancellation and status reconciliation must expose partial completion, recovery options, and the acknowledged point at which no new effects can begin.
+
+</div>
+
+
+## Run control and actor identity
+
+<div data-lvl="caveman">
+
+These are design contracts for your app, not extra shipped components. Keep Stop in view while work runs. Show who acts, who gave permission, and what is already done. Say stopped only after the server confirms it.
+
+</div>
+
+<div data-lvl="human">
+
+The library ships 12 patterns. Mid-run controls and actor identity are host-owned compositions described here, not additional packaged primitives. Keep Stop, Pause, and Take over reachable from the running task and its connection. Show the agent's name, operator, principal, resource scope, and any delegated agent. A transfer must retain that chain and the same or narrower authority. Changing identity or scope requires a new review.
+
+</div>
+
+<div data-lvl="academic">
+
+The following lifecycle specification complements the 12 implemented patterns. Actor attribution binds agent ID, operator, principal, delegation chain, grant version, resource boundary, and run ID. Handoffs preserve provenance and intersect downstream capabilities with upstream authority. Identity or scope changes invalidate the reviewed proposal. Host executors own acknowledgement, cancellation, checkpointing, and concurrency arbitration.
+
+</div>
+
+| Run state | Visible behavior | Executor contract |
+| --- | --- | --- |
+| Running | Show active agent and reachable Stop, Pause, Take over | Check current grant before each consequential step |
+| Stop requested | Say "Stopping" and retain completed effects | Reject new work; cancel queued operations; request provider cancellation |
+| Stopping | Show acknowledged and uncertain operations separately | Reconcile inflight requests; do not promise rollback |
+| Stopped | Show "Stopped" only on acknowledgement | No new effects can begin; record remaining uncertainty |
+| Paused | Show checkpoint and Resume | Resume rechecks identity, grant, expiry, revocation and quota |
+| Takeover requested | Keep current owner visible until acknowledgement | Transfer an exclusive execution lease; avoid concurrent human/agent writes |
+| Human control | Name the active operator; make return to agent deliberate | Returning to the agent revalidates its narrowed authority |
+| Partially completed | List completed effects, uncertain effects, and recovery | Reconcile idempotency keys; provide compensating actions where supported |
+| Failed or disconnected | Offer status check before retry | Preserve run identity; reconcile before creating another execution |
+
+<div data-lvl="caveman">
+
+A pause is not a revoke. A stop is not an undo. Keep the result and a way to recover in view.
+
+</div>
+
+<div data-lvl="human">
+
+Compose Connection Card for standing access, Authority Boundary and Spend Limits for constraints, and Action Receipt for completed or partial effects. Use ordinary labeled buttons and a polite live status for the run controls; do not open a confirmation dialog for every stop request. Revocation ends standing access, pause suspends a run, and undo attempts recovery of a completed effect. They need separate labels and separate server operations. Screen-reader and keyboard review must cover the transitions and ownership changes.
+
+</div>
+
+<div data-lvl="academic">
+
+Separate grant revocation, run suspension, execution termination, and compensation. A transport failure does not prove an effect was prevented. Persist the operation ledger independently of the UI, expose acknowledged termination and partial outcomes, and serialize takeover through an exclusive lease. Accessible controls remain reachable during pending transitions, while polite announcements describe executor-confirmed state rather than speculative success.
+
+</div>

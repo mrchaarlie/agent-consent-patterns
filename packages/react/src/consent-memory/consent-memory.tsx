@@ -26,10 +26,14 @@ import * as React from "react";
  */
 export type ConsentDurability = "once" | "session" | "scoped" | "always";
 
+export interface ConsentMemoryChoice {
+  value: string;
+  durability: ConsentDurability;
+}
+
 interface ConsentMemoryContextValue {
   value: string | null;
-  /** Register an option's durability so the confirm label can read it. */
-  register: (value: string, durability: ConsentDurability) => void;
+  choices: ReadonlyMap<string, ConsentDurability>;
   /** Durability of the currently selected option, or null if none. */
   getDurability: () => ConsentDurability | null;
   select: (value: string) => void;
@@ -75,6 +79,8 @@ function useControllableValue(
 
 export interface ConsentMemoryRootProps
   extends Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> {
+  /** Available choices, declared once to validate consent independently of child order. */
+  options: ConsentMemoryChoice[];
   /** Selected option value (controlled). */
   value?: string;
   /** Initial selected option value (uncontrolled). Point it at the `once` option. */
@@ -90,7 +96,7 @@ export interface ConsentMemoryRootProps
 
 const Root = React.forwardRef<HTMLFormElement, ConsentMemoryRootProps>(
   function ConsentMemoryRoot(
-    { value, defaultValue, onValueChange, onAllow, onDeny, children, ...rest },
+    { options, value, defaultValue, onValueChange, onAllow, onDeny, children, ...rest },
     ref
   ) {
     const titleId = React.useId();
@@ -100,23 +106,25 @@ const Root = React.forwardRef<HTMLFormElement, ConsentMemoryRootProps>(
       defaultValue,
       onValueChange
     );
-    // Options register their durability as they render (they render before
-    // Actions in tree order, so the confirm button can read the selected
-    // option's durability in the same pass). A ref map, not state — writing
-    // it during render is idempotent and never triggers a re-render.
-    const durabilityRef = React.useRef<Map<string, ConsentDurability>>(
-      new Map()
-    );
+    const choices = React.useMemo(() => {
+      const map = new Map<string, ConsentDurability>();
+      for (const option of options) {
+        if (map.has(option.value) || !["once", "session", "scoped", "always"].includes(option.durability)) {
+          throw new Error("ConsentMemory options must have unique values and valid durability");
+        }
+        map.set(option.value, option.durability);
+      }
+      return map;
+    }, [options]);
+    const valid = selected != null && choices.has(selected);
 
     const ctx = React.useMemo<ConsentMemoryContextValue>(
       () => ({
-        value: selected ?? null,
-        register: (next, durability) => {
-          durabilityRef.current.set(next, durability);
-        },
+        value: valid ? selected : null,
+        choices,
         getDurability: () =>
           selected != null
-            ? durabilityRef.current.get(selected) ?? null
+            ? choices.get(selected) ?? null
             : null,
         select: setSelected,
         name,
@@ -124,7 +132,7 @@ const Root = React.forwardRef<HTMLFormElement, ConsentMemoryRootProps>(
         onDeny,
         titleId,
       }),
-      [selected, setSelected, name, onAllow, onDeny, titleId]
+      [selected, valid, choices, setSelected, name, onAllow, onDeny, titleId]
     );
 
     return (
@@ -136,7 +144,10 @@ const Root = React.forwardRef<HTMLFormElement, ConsentMemoryRootProps>(
           aria-labelledby={titleId}
           onSubmit={(event) => {
             event.preventDefault();
-            if (selected != null) onAllow(selected);
+            // A choice must still exist in both the schema and the committed form.
+            // Removing a rendered option cannot leave a submittable standing grant.
+            const checked = new FormData(event.currentTarget).get(name);
+            if (valid && checked === selected) onAllow(selected);
           }}
           {...rest}
         >
@@ -238,9 +249,12 @@ function Option({
   consequence,
   ...rest
 }: ConsentMemoryOptionProps) {
-  const { value: selected, select, register, name } =
+  const { value: selected, select, choices, name } =
     useConsentMemoryContext("Option");
-  register(value, durability);
+  const declared = choices.get(value);
+  if (declared !== durability) {
+    throw new Error("ConsentMemory.Option must match an available Root option");
+  }
   const inputId = React.useId();
   const consequenceId = React.useId();
   const checked = selected === value;
@@ -297,7 +311,7 @@ export interface ConsentMemoryAllowProps
 }
 
 const Allow = React.forwardRef<HTMLButtonElement, ConsentMemoryAllowProps>(
-  function ConsentMemoryAllow({ children, ...rest }, ref) {
+  function ConsentMemoryAllow({ children, disabled, ...rest }, ref) {
     const { getDurability } = useConsentMemoryContext("Allow");
     const durability = getDurability();
     return (
@@ -305,6 +319,7 @@ const Allow = React.forwardRef<HTMLButtonElement, ConsentMemoryAllowProps>(
         ref={ref}
         type="submit"
         data-acp="allow-once"
+        disabled={disabled || durability === null}
         data-memory-allow=""
         data-durability={durability ?? undefined}
         {...rest}

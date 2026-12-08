@@ -1,5 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import installations from "../lib/skill-installation.json";
+
+function installerCommands(value: unknown): string[] {
+  if (!value || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, child]) =>
+    key === "code" && typeof child === "string" ? [child] : installerCommands(child));
+}
+const commands = installerCommands(installations);
+function commandFor(path: string) {
+  const command = commands.find(code => code.includes(`dir="${path}"`));
+  if (!command) throw new Error(`Missing installer for ${path}`);
+  return command;
+}
 
 test.describe("Guides and site navigation", () => {
   test("primary nav links are flat and Build stays a menu", async ({
@@ -49,7 +62,7 @@ test.describe("Guides and site navigation", () => {
       page.getByRole("heading", { level: 1, name: "React library" }),
     ).toBeVisible();
     await expect(page.getByText("npm install @agentconsent/react")).toBeVisible();
-    await expect(page.getByText("ActionPreview.Root")).toBeVisible();
+    await expect(page.locator("pre").filter({hasText: "ActionPreview.Root"}).first()).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });
@@ -149,16 +162,16 @@ test.describe("Guides and site navigation", () => {
     await installer.getByLabel("Choose your agent").selectOption("grok");
     await expect(installer.getByRole("radio", { name: "Project" })).toBeChecked();
     await expect(
-      installer.getByText("mkdir -p .grok/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o .grok/skills/agent-consent-patterns/SKILL.md"),
+      installer.getByText(commandFor(".grok/skills/agent-consent-patterns")),
     ).toBeVisible();
     await installer.getByText("Global", { exact: true }).click();
     await expect(
-      installer.getByText("mkdir -p ~/.grok/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o ~/.grok/skills/agent-consent-patterns/SKILL.md"),
+      installer.getByText(commandFor("$HOME/.grok/skills/agent-consent-patterns")),
     ).toBeVisible();
 
     await installer.getByLabel("Choose your agent").selectOption("copilot");
     await expect(
-      installer.getByText("mkdir -p .github/skills/agent-consent-patterns && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md -o .github/skills/agent-consent-patterns/SKILL.md"),
+      installer.getByText(commandFor(".github/skills/agent-consent-patterns")),
     ).toBeVisible();
 
     await installer.getByLabel("Choose your agent").selectOption("windsurf");
@@ -170,7 +183,7 @@ test.describe("Guides and site navigation", () => {
     await installer.getByLabel("Choose your agent").selectOption("cursor");
     await expect(installer.getByRole("radio", { name: "Project" })).toBeChecked();
     await expect(
-      installer.getByText("mkdir -p .cursor/rules && { printf '%s\\n' '---' 'description: Design and review consent, permission, approval, and human-in-the-loop UX.' 'alwaysApply: false' '---' && curl -fsSL https://raw.githubusercontent.com/mrchaarlie/agent-consent-patterns/main/plugins/agent-consent-patterns/skills/agent-consent-patterns/SKILL.md | awk 'BEGIN { delimiters = 0 } { if (delimiters < 2 && /^---$/) { delimiters++; next } if (delimiters >= 2) print }'; } > .cursor/rules/agent-consent-patterns.mdc"),
+      installer.getByText(commandFor(".cursor/rules")),
     ).toBeVisible();
     await installer.getByText("Global", { exact: true }).click();
     await expect(installer.getByRole("radio", { name: "Global" })).toBeChecked();

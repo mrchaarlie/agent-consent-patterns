@@ -25,13 +25,14 @@ const BUILD = {
 export function SiteNavigation() {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const buildRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const dismissOutside = (event: PointerEvent) => {
       if (!navRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const dismissEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (open && event.key === "Escape" && navRef.current?.contains(document.activeElement)) { setOpen(false); buildRef.current?.focus(); }
     };
     document.addEventListener("pointerdown", dismissOutside);
     document.addEventListener("keydown", dismissEscape);
@@ -39,7 +40,7 @@ export function SiteNavigation() {
       document.removeEventListener("pointerdown", dismissOutside);
       document.removeEventListener("keydown", dismissEscape);
     };
-  }, []);
+  }, [open]);
 
   return (
     <nav ref={navRef} aria-label="Site">
@@ -57,6 +58,7 @@ export function SiteNavigation() {
         <li className="relative">
           <button
             type="button"
+            ref={buildRef}
             aria-expanded={open}
             aria-controls="site-nav-build"
             onClick={() => setOpen((current) => !current)}

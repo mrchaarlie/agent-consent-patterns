@@ -119,14 +119,14 @@ export const SOURCES: ResearchSource[] = [
     id: "verizon-dbir-2026",
     org: "Verizon",
     title: "2026 Data Breach Investigations Report",
-    url: "https://www.verizon.com/business/resources/reports/dbir/",
+    url: "https://www.verizon.com/business/resources/Tbdf/reports/2026-dbir-data-breach-investigations-report.pdf",
     date: "2026-05-20",
   },
   {
     id: "ibm-codb-2025",
     org: "IBM",
     title: "Cost of a Data Breach Report 2025",
-    url: "https://www.ibm.com/reports/data-breach",
+    url: "https://newsroom.ibm.com/2025-07-30-ibm-report-13-of-organizations-reported-breaches-of-ai-models-or-applications%2C-97-of-which-reported-lacking-proper-ai-access-controls",
     date: "2025-07-30",
   },
   {
@@ -367,7 +367,7 @@ export const TOPICS: ResearchTopic[] = [
     ],
     related: ["discovery-and-governance", "enterprise-ai-policy", "agent-identity"],
     sourceIds: ["verizon-dbir-2026", "ibm-codb-2025", "keeper-shadow-ai"],
-    updated: "2026-07-19",
+    updated: "2026-11-15",
   },
   {
     slug: "enterprise-ai-policy",
@@ -383,7 +383,7 @@ export const TOPICS: ResearchTopic[] = [
     ],
     related: ["shadow-ai", "discovery-and-governance", "human-in-the-loop"],
     sourceIds: ["tenable-ai-aup", "ibm-codb-2025", "nist-ai-rmf", "iso-42001"],
-    updated: "2026-07-19",
+    updated: "2026-11-15",
   },
   {
     slug: "prompt-injection",
@@ -399,7 +399,7 @@ export const TOPICS: ResearchTopic[] = [
     ],
     related: ["human-in-the-loop", "least-privilege", "runtime-authorization"],
     sourceIds: ["owasp-llm-top10", "willison-lethal-trifecta"],
-    updated: "2026-07-19",
+    updated: "2026-11-15",
   },
   {
     slug: "ai-regulation-standards",
@@ -415,7 +415,7 @@ export const TOPICS: ResearchTopic[] = [
     ],
     related: ["enterprise-ai-policy", "auditability", "discovery-and-governance"],
     sourceIds: ["eu-ai-act", "nist-ai-rmf", "iso-42001", "verizon-dbir-2026"],
-    updated: "2026-07-19",
+    updated: "2026-11-15",
   },
   {
     slug: "conversation-flow",

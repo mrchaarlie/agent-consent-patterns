@@ -247,6 +247,7 @@ import { ConsentMemory } from "@agentconsent/react";
 import "@agentconsent/react/theme.css";
 
 <ConsentMemory.Root
+      options={[{ value: "once", durability: "once" }, { value: "scoped", durability: "scoped" }, { value: "always", durability: "always" }]}
   defaultValue="once"                 // the safe default is pre-selected
   onAllow={(value) => remember(value)} // "once" | "session" | "scoped" | "always"
   onDeny={() => dismiss()}
@@ -293,8 +294,7 @@ import "@agentconsent/react/theme.css";
 </ConsentMemory.Root>
 ```
 
-Each `Option` declares its own `durability`, which drives its weight and the
-confirm button's label, so the standing implication has one source of truth.
+Declare available values and durability in Root `options`, and render matching `Option` parts. Update the schema and visible options together. The label is independent of child order; an unknown or removed choice cannot be submitted.
 Point `defaultValue` at the `once` option to keep the safe choice resting. All
 parts are unstyled primitives with `data-acp` attributes; skip `theme.css` and
 style them yourself, or override the `--acp-*` tokens to retheme.

@@ -81,8 +81,8 @@ export function SpendLimitsDemo() {
             an error, it&apos;s the point at which the agent comes back to ask.
           </SpendLimits.Description>
           <SpendLimits.Summary>
-            {({ reached, warning }) =>
-              `${reached} cap reached · ${warning} near cap`
+            {({ reached, warning, invalid }) =>
+              invalid ? `${invalid} invalid · execution must pause` : `${reached} cap reached · ${warning} near cap`
             }
           </SpendLimits.Summary>
           <SpendLimits.List>

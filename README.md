@@ -5,7 +5,7 @@
 [![npm version](https://img.shields.io/npm/v/%40agentconsent%2Freact?logo=npm&label=%40agentconsent%2Freact)](https://www.npmjs.com/package/@agentconsent/react)
 [![npm provenance](https://img.shields.io/badge/npm-provenance-brightgreen?logo=npm)](https://www.npmjs.com/package/@agentconsent/react)
 [![license](https://img.shields.io/github/license/mrchaarlie/agent-consent-patterns)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.14-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 
 **The "Allow" dialog, rethought for AI agents that act on your behalf.** Agent Consent
 Patterns is a reference site, an accessible React component library, and a skill that teaches
@@ -14,8 +14,7 @@ coding agents to build these flows.
 **Explore the reference at [agentconsent.dev](https://agentconsent.dev).**
 
 Every release is built and published from GitHub Actions with npm Trusted Publishing and provenance
-— verify with `npm audit signatures @agentconsent/react` — with no install scripts and WCAG 2.2 AA,
-axe-tested components. See [Quality and security](#quality-and-security) below and
+(verify with `npm audit signatures` in a project that installs the package). Components define no install scripts and are designed to support WCAG 2.2 AA, with axe checks on tested compositions. See [Quality and security](#quality-and-security) below and
 [SECURITY.md](SECURITY.md) for the vulnerability reporting process.
 
 ## Why this exists
@@ -116,8 +115,8 @@ directory into the agent's skills location. [Read the skill guide →](https://a
 
 ## Read it your way — or let an agent read it
 
-The site offers every explanatory passage at three reading levels: **Caveman**, **Human**, and
-**Academic**. The Human level is the canonical source for metadata and the agent-readable views.
+Pattern essays and core guides offer three reading levels: **Caveman**, **Human**, and
+**Academic**. Research digests use one reading level. The Human level is the canonical source for metadata and the agent-readable views.
 
 Those views follow the [llms.txt](https://llmstxt.org) convention and are generated from the same
 site content as the human pages:
@@ -140,13 +139,14 @@ plugins/          Claude / Codex plugin and portable skill
 
 ## Development
 
-Requires Node.js 20 or later and pnpm 11.
+Requires Node.js 22.14 or later and the pinned pnpm 11.9.0.
 
 ```sh
 pnpm install
-pnpm dev          # reference site at http://localhost:3000
+pnpm dev          # builds and watches the library alongside the site at http://localhost:3000
 pnpm build        # library, static site, and agent-readable mirrors
-pnpm test         # library unit/axe tests and site Playwright tests
+pnpm test         # after build: unit tests and Playwright against the static export
+pnpm check:artifacts # packed package, installers, and generated Markdown
 pnpm typecheck
 pnpm lint
 ```
@@ -155,6 +155,7 @@ pnpm lint
 
 The library is built on Radix UI primitives and is designed for keyboard operation and WCAG 2.2 AA
 workflows. Accessibility checks run with axe in both unit tests and real-browser Playwright tests.
+Automated checks do not establish full conformance. Consumers must test their final composition, keyboard flows, screen-reader announcements, zoom/reflow, and touch targets.
 Published npm releases are built and released through GitHub Actions with npm Trusted Publishing and
 provenance.
 

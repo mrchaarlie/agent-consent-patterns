@@ -9,7 +9,7 @@ Eve Maler's framing of delegation makes the same point from the authority side: 
 ## Why it matters
 
 - **The happy path is a consent surface too.** A smooth run that hides what the agent did is not the same as a legible one — nominal execution still needs a narration and a record, not just a result. See [Action Receipt](/patterns/action-receipt/).
-- **Escalation is humility, not failure.** Yocco frames handing a decision back to the human as "respecting the user's authority in ambiguous situations," and benchmarks healthy agents at a 5-15% escalation rate with better than 90% recovery once escalated.
+- **Escalation is humility, not failure.** Yocco frames handing a decision back to the human as "respecting the user's authority in ambiguous situations," and proposes a 5-15% escalation rate and greater than 90% recovery as design targets. These are the author's recommendations, not measured industry benchmarks; adjust them to the domain and risk. [Yocco, February 2026](https://www.smashingmagazine.com/2026/02/designing-agentic-ai-practical-ux-patterns/).
 - **Fallback should fail closed, not silent.** Oso's baseline rule — an agent should only be able to do what its invoking user could do — applies just as hard when a tool call fails or a permission check comes back ambiguous: stop and ask, don't retry with broader scope.
 - **Undo is what makes delegation feel safe to grant.** Yocco calls the audit-and-undo pattern "foundational," because a persistent, reversible action log "dramatically lowers the perceived risk of granting autonomy" — the safety net is what earns the initial trust, not just what repairs a mistake after the fact.
 

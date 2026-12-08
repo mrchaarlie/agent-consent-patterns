@@ -66,6 +66,8 @@ function useGateContext(part: string): IrreversibilityGateContextValue {
 
 export interface IrreversibilityGateRootProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onSelect"> {
+  /** Change this identity whenever the proposed payload changes. Resets typed confirmation. */
+  actionId?: string;
   /** Called when the user confirms the action. */
   onConfirm: () => void;
   /** Called when the user backs out (button, or Escape in modal mode). */
@@ -94,6 +96,7 @@ export interface IrreversibilityGateRootProps
 const Root = React.forwardRef<HTMLElement, IrreversibilityGateRootProps>(
   function IrreversibilityGateRoot(
     {
+      actionId,
       onConfirm,
       onCancel,
       severity = "irreversible",
@@ -113,8 +116,13 @@ const Root = React.forwardRef<HTMLElement, IrreversibilityGateRootProps>(
 
     const requirePhrase =
       severity === "irreversible" && confirmPhrase ? confirmPhrase : null;
-    const canConfirm =
-      requirePhrase === null || typed.trim() === requirePhrase;
+    const [previousAction, setPreviousAction] = React.useState({ actionId, requirePhrase });
+    const changed = previousAction.actionId !== actionId || previousAction.requirePhrase !== requirePhrase;
+    if (changed) {
+      setPreviousAction({ actionId, requirePhrase });
+      setTyped("");
+    }
+    const canConfirm = requirePhrase === null || (!changed && typed === requirePhrase);
 
     // Reset the typed phrase whenever a modal gate closes, so a reopened
     // gate never starts pre-satisfied from a previous attempt. Done during
