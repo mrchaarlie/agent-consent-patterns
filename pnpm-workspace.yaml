@@ -20,6 +20,6 @@ overrides:
   browserslist: 4.28.7
   baseline-browser-mapping: 2.11.0
   source-map-js: 1.2.2
-  vite: 8.1.6
+  vite: 8.1.7
   "@vitest/mocker": 4.1.12
   zod: 4.6.6
