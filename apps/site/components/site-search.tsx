@@ -139,12 +139,12 @@ export function SiteSearch() {
     >
       <button
         type="button"
-        aria-label="Search site"
         aria-keyshortcuts="Meta+K Control+K"
         aria-expanded={revealed}
         onClick={() => (revealed ? collapse() : reveal())}
         className="flex h-8 items-center gap-2 rounded-md border border-line bg-surface-raised pl-2 pr-1.5 text-ink-muted hover:border-line-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
+        <span className="sr-only">Search site</span>
         <SearchGlyph className="h-4 w-4" />
         <kbd className="hidden items-center rounded border border-line px-1 py-px font-mono text-[0.625rem] font-medium text-ink-faint sm:flex">
           {mod}K
