@@ -139,7 +139,7 @@ export function SiteSearch() {
     >
       <button
         type="button"
-        aria-label="Search site"
+        aria-label={`Search site (${mod}K)`}
         aria-keyshortcuts="Meta+K Control+K"
         aria-expanded={revealed}
         onClick={() => (revealed ? collapse() : reveal())}
