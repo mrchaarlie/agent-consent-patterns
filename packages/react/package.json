@@ -77,7 +77,7 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
     "axe-core": "^4.12.1",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsup": "^8.5.1",
